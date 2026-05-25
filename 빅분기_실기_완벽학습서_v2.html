@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>빅데이터분석기사 실기 완벽 학습서 v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary:#1a56db; --primary-dark:#1e40af; --primary-light:#dbeafe;
+  --g:#10b981; --g-light:#d1fae5; --g-dark:#065f46;
+  --y:#f59e0b; --y-light:#fef3c7; --y-dark:#92400e;
+  --r:#ef4444; --r-light:#ffe4e6; --r-dark:#991b1b;
+  --p:#8b5cf6; --p-light:#ede9fe; --p-dark:#5b21b6;
+  --c:#06b6d4; --c-light:#cffafe; --c-dark:#0e7490;
+  --o:#f97316; --o-light:#ffedd5; --o-dark:#9a3412;
+  --text:#111827; --text-sub:#4b5563; --text-muted:#9ca3af;
+  --border:#e5e7eb; --bg:#fff; --bg2:#f9fafb; --bg3:#f3f4f6;
+  --code-bg:#1e293b; --nav-h:56px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.05);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.10);
+  --radius:10px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans KR',sans-serif;background:#fff;color:var(--text);line-height:1.7;font-size:15px}
+
+/* NAV */
+#topnav{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--nav-h);background:#fff;border-bottom:2px solid var(--primary);display:flex;align-items:center;padding:0 20px;gap:10px;box-shadow:0 2px 12px rgba(26,86,219,.08)}
+.logo{font-weight:900;font-size:16px;color:var(--primary);white-space:nowrap;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.logo em{background:var(--primary);color:#fff;font-style:normal;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+.nav-tabs{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:5px 12px;border-radius:6px;cursor:pointer;font-size:12.5px;font-weight:600;white-space:nowrap;color:var(--text-sub);border:none;background:none;transition:all .15s;font-family:'Noto Sans KR',sans-serif}
+.nav-tab:hover{background:var(--bg3);color:var(--primary)}
+.nav-tab.active{background:var(--primary-light);color:var(--primary)}
+
+/* LAYOUT */
+.layout{display:flex;margin-top:var(--nav-h);min-height:calc(100vh - var(--nav-h))}
+
+/* SIDEBAR */
+#sidebar{width:228px;flex-shrink:0;position:sticky;top:var(--nav-h);height:calc(100vh - var(--nav-h));overflow-y:auto;border-right:1px solid var(--border);padding:16px 0;background:var(--bg2);scrollbar-width:thin}
+#sidebar::-webkit-scrollbar{width:3px}
+#sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.sb-title{font-size:10.5px;font-weight:700;letter-spacing:.8px;color:var(--text-muted);text-transform:uppercase;padding:8px 16px 3px}
+.sb-link{display:flex;align-items:center;gap:7px;padding:6px 16px;font-size:12.5px;color:var(--text-sub);cursor:pointer;border-left:3px solid transparent;transition:all .14s;text-decoration:none}
+.sb-link:hover{color:var(--primary);background:var(--primary-light)}
+.sb-link.active{color:var(--primary);background:var(--primary-light);border-left-color:var(--primary);font-weight:700}
+.sb-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+
+/* MAIN */
+#content{flex:1;padding:32px 44px;max-width:980px;overflow-x:hidden}
+
+/* SECTION */
+.section{display:none;animation:fadeIn .28s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEADER */
+.ph{border-bottom:2px solid var(--border);padding-bottom:18px;margin-bottom:28px}
+.ph-badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:8px;letter-spacing:.5px}
+.ph h1{font-size:26px;font-weight:900;letter-spacing:-1px;margin-bottom:6px}
+.ph p{color:var(--text-sub);font-size:13.5px}
+
+/* HEADINGS */
+h2{font-size:19px;font-weight:800;margin:32px 0 12px;padding-bottom:7px;border-bottom:2px solid var(--border);letter-spacing:-.5px}
+h3{font-size:15px;font-weight:700;color:var(--primary-dark);margin:22px 0 9px}
+h4{font-size:13.5px;font-weight:700;margin:16px 0 7px}
+p{margin-bottom:10px;color:var(--text-sub);line-height:1.75}
+strong{color:var(--text);font-weight:700}
+ul,ol{padding-left:20px;margin-bottom:10px}
+li{margin-bottom:4px;color:var(--text-sub);line-height:1.65}
+
+/* CODE */
+.cw{background:var(--code-bg);border-radius:var(--radius);margin:12px 0 18px;overflow:hidden;box-shadow:var(--shadow)}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#0f172a;border-bottom:1px solid #334155}
+.ch .lang{font-size:10.5px;font-weight:600;letter-spacing:.5px;color:#94a3b8;font-family:'Fira Code',monospace}
+.ch .cpbtn{font-size:11px;color:#64748b;cursor:pointer;padding:2px 8px;border-radius:4px;border:1px solid #334155;background:none;transition:all .15s;font-family:'Noto Sans KR',sans-serif}
+.ch .cpbtn:hover{color:#fff;border-color:#64748b}
+pre{padding:16px 18px;overflow-x:auto;font-family:'Fira Code',monospace;font-size:12.5px;line-height:1.75;color:#e2e8f0}
+.c{color:#64748b}.k{color:#93c5fd}.s{color:#86efac}.n{color:#fbbf24}.o{color:#f472b6}.m{color:#c4b5fd}.i{color:#67e8f9}.t{color:#34d399}
+
+/* BOXES */
+.box{border-radius:var(--radius);padding:14px 16px;margin:14px 0;border-left:4px solid}
+.box-tip{background:#f0fdf4;border-color:var(--g)}.box-warn{background:#fffbeb;border-color:var(--y)}
+.box-info{background:#eff6ff;border-color:var(--primary)}.box-danger{background:#fff1f2;border-color:var(--r)}
+.box-purple{background:#faf5ff;border-color:var(--p)}.box-cyan{background:#ecfeff;border-color:var(--c)}
+.box-title{font-size:11.5px;font-weight:800;letter-spacing:.5px;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.box-tip .box-title{color:#065f46}.box-warn .box-title{color:#92400e}
+.box-info .box-title{color:var(--primary-dark)}.box-danger .box-title{color:#991b1b}
+.box-purple .box-title{color:#5b21b6}.box-cyan .box-title{color:#0e7490}
+.box p{color:inherit;margin-bottom:3px;font-size:13px}
+
+/* TABLE */
+.tw{overflow-x:auto;margin:12px 0 18px;border-radius:var(--radius);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%}
+thead tr{background:var(--primary);color:#fff}
+thead th{padding:10px 13px;font-size:12.5px;font-weight:700;text-align:left;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:hover{background:var(--bg2)}
+tbody td{padding:8px 13px;font-size:12.5px;color:var(--text-sub);vertical-align:top}
+tbody td code{font-family:'Fira Code',monospace;background:var(--bg3);padding:1px 5px;border-radius:4px;font-size:11.5px;color:var(--primary-dark)}
+tbody td strong{color:var(--text)}
+
+/* CARDS */
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:14px 0}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.card-icon{font-size:20px;margin-bottom:8px}
+.card-title{font-size:13.5px;font-weight:800;margin-bottom:5px}
+.card-desc{font-size:12.5px;color:var(--text-sub);line-height:1.6}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:.4px;margin:0 2px 2px 0}
+.b-blue{background:var(--primary-light);color:var(--primary-dark)}
+.b-green{background:var(--g-light);color:var(--g-dark)}
+.b-yellow{background:var(--y-light);color:var(--y-dark)}
+.b-red{background:var(--r-light);color:var(--r-dark)}
+.b-purple{background:var(--p-light);color:var(--p-dark)}
+.b-cyan{background:var(--c-light);color:var(--c-dark)}
+.b-orange{background:var(--o-light);color:var(--o-dark)}
+
+/* STEPS */
+.steps{counter-reset:step;margin:12px 0}
+.step{display:flex;gap:14px;margin-bottom:16px;padding:14px 16px;background:var(--bg2);border-radius:var(--radius);border:1px solid var(--border)}
+.snum{counter-increment:step;width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sbody .st{font-weight:700;font-size:13.5px;margin-bottom:4px}
+.sbody p{font-size:12.5px;margin-bottom:0}
+
+/* FORMULA */
+.fbox{background:#0f172a;color:#e2e8f0;border-radius:var(--radius);padding:14px 18px;margin:12px 0;font-family:'Fira Code',monospace;font-size:13px;text-align:center;line-height:1.9}
+.fbox .fl{color:#fbbf24}.fbox .fr{color:#86efac}.fbox .fn{color:#93c5fd}.fbox .fo{color:#f472b6}
+
+/* OVERVIEW */
+.overview{background:linear-gradient(135deg,#eff6ff,#f0f9ff);border:1px solid #bfdbfe;border-radius:var(--radius);padding:18px 22px;margin:0 0 24px}
+.overview h3{color:var(--primary-dark);margin-top:0;font-size:14.5px}
+.overview li{color:var(--primary-dark);font-size:13px}
+
+/* INNER TABS */
+.itabs{display:flex;gap:3px;margin:18px 0 0;flex-wrap:wrap}
+.itab{padding:6px 14px;border-radius:6px 6px 0 0;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text-sub);background:var(--bg3);border:1px solid var(--border);border-bottom:none;transition:all .14s;font-family:'Noto Sans KR',sans-serif}
+.itab.active{background:#fff;color:var(--primary);border-color:var(--border)}
+.icontent{border:1px solid var(--border);border-radius:0 8px 8px 8px;padding:20px;margin-bottom:18px;display:none;background:#fff}
+.icontent.active{display:block}
+
+/* EXAM GRID */
+.egrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.ecard{border-radius:var(--radius);padding:18px;text-align:center;border:2px solid;transition:transform .18s}
+.ecard:hover{transform:translateY(-2px)}
+.ecard .en{font-size:10px;font-weight:700;letter-spacing:1px;margin-bottom:5px}
+.ecard .et{font-size:15px;font-weight:900;margin-bottom:6px}
+.ecard .es{font-size:20px;font-weight:900;margin-bottom:3px}
+.ecard .ed{font-size:11.5px;line-height:1.5}
+.ec1{border-color:#3b82f6;background:#eff6ff}.ec1 .en,.ec1 .es{color:#1d4ed8}
+.ec2{border-color:#10b981;background:#f0fdf4}.ec2 .en,.ec2 .es{color:#065f46}
+.ec3{border-color:#8b5cf6;background:#faf5ff}.ec3 .en,.ec3 .es{color:#5b21b6}
+
+/* ALPHA BETA TABLE */
+.abtable{border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin:14px 0}
+.abtable table thead{background:#1e293b}
+.abtable table thead th{color:#e2e8f0;font-size:12px;padding:10px 14px}
+
+/* DIST GRID */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:14px 0}
+.dcard{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.dcard-header{padding:10px 14px;font-size:12.5px;font-weight:700;color:#fff}
+.dcard-body{padding:12px 14px;background:#fff}
+.dcard-body p{font-size:12px;margin-bottom:4px}
+.dcard-body code{font-family:'Fira Code',monospace;font-size:11.5px;background:var(--bg3);padding:1px 5px;border-radius:4px;color:var(--primary-dark)}
+
+code{font-family:'Fira Code',monospace;background:var(--bg3);padding:1px 5px;border-radius:4px;font-size:12px;color:var(--primary-dark)}
+hr.div{border:none;border-top:1px solid var(--border);margin:24px 0}
+
+@media(max-width:768px){
+  #sidebar{display:none}
+  #content{padding:20px 16px}
+  .egrid{grid-template-columns:1fr}
+  .cg{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<nav id="topnav">
+  <div class="logo">📊 빅분기 실기 <em>2025 PERFECT GUIDE</em></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSec('overview',this)">📋 시험개요</button>
+    <button class="nav-tab" onclick="showSec('part1',this)">🔧 1유형</button>
+    <button class="nav-tab" onclick="showSec('part2',this)">🤖 2유형</button>
+    <button class="nav-tab" onclick="showSec('part3',this)">📐 3유형</button>
+    <button class="nav-tab" onclick="showSec('abp',this)">🔬 α·β·p-value</button>
+    <button class="nav-tab" onclick="showSec('scipy',this)">🧪 scipy 총정리</button>
+    <button class="nav-tab" onclick="showSec('regression',this)">📉 회귀분석</button>
+    <button class="nav-tab" onclick="showSec('logistic',this)">🔵 로지스틱회귀</button>
+    <button class="nav-tab" onclick="showSec('sklearn',this)">⚙️ sklearn</button>
+    <button class="nav-tab" onclick="showSec('cheat',this)">📝 치트시트</button>
+  </div>
+</nav>
+
+<div class="layout">
+<aside id="sidebar">
+  <div class="sb-title">시험 개요</div>
+  <a class="sb-link active" onclick="showSec('overview',null)"><span class="sb-dot" style="background:#3b82f6"></span>구조 & 합격기준</a>
+  <a class="sb-link" onclick="showSec('overview',null)"><span class="sb-dot" style="background:#3b82f6"></span>준비 전략</a>
+
+  <div class="sb-title">작업형 1유형 (40점)</div>
+  <a class="sb-link" onclick="showSec('part1',null)"><span class="sb-dot" style="background:#10b981"></span>조건필터·groupby</a>
+  <a class="sb-link" onclick="showSec('part1',null)"><span class="sb-dot" style="background:#10b981"></span>결측치·변환·merge</a>
+
+  <div class="sb-title">작업형 2유형 (40점)</div>
+  <a class="sb-link" onclick="showSec('part2',null)"><span class="sb-dot" style="background:#f59e0b"></span>분류 템플릿</a>
+  <a class="sb-link" onclick="showSec('part2',null)"><span class="sb-dot" style="background:#f59e0b"></span>회귀 템플릿</a>
+  <a class="sb-link" onclick="showSec('part2',null)"><span class="sb-dot" style="background:#f59e0b"></span>평가지표</a>
+
+  <div class="sb-title">작업형 3유형 (20점)</div>
+  <a class="sb-link" onclick="showSec('part3',null)"><span class="sb-dot" style="background:#8b5cf6"></span>5종 가설검정</a>
+  <a class="sb-link" onclick="showSec('part3',null)"><span class="sb-dot" style="background:#8b5cf6"></span>상관·회귀분석</a>
+
+  <div class="sb-title">통계 핵심 개념</div>
+  <a class="sb-link" onclick="showSec('abp',null)"><span class="sb-dot" style="background:#ef4444"></span>α (유의수준)</a>
+  <a class="sb-link" onclick="showSec('abp',null)"><span class="sb-dot" style="background:#ef4444"></span>β (2종오류)</a>
+  <a class="sb-link" onclick="showSec('abp',null)"><span class="sb-dot" style="background:#ef4444"></span>p-value 해석</a>
+  <a class="sb-link" onclick="showSec('abp',null)"><span class="sb-dot" style="background:#ef4444"></span>검정력</a>
+
+  <div class="sb-title">scipy 총정리</div>
+  <a class="sb-link" onclick="showSec('scipy',null)"><span class="sb-dot" style="background:#06b6d4"></span>확률분포 함수</a>
+  <a class="sb-link" onclick="showSec('scipy',null)"><span class="sb-dot" style="background:#06b6d4"></span>가설검정 함수</a>
+  <a class="sb-link" onclick="showSec('scipy',null)"><span class="sb-dot" style="background:#06b6d4"></span>기술통계·신뢰구간</a>
+
+  <div class="sb-title">회귀분석</div>
+  <a class="sb-link" onclick="showSec('regression',null)"><span class="sb-dot" style="background:#f97316"></span>단순·다중 선형회귀</a>
+  <a class="sb-link" onclick="showSec('regression',null)"><span class="sb-dot" style="background:#f97316"></span>OLS (statsmodels)</a>
+  <a class="sb-link" onclick="showSec('regression',null)"><span class="sb-dot" style="background:#f97316"></span>회귀 평가지표</a>
+
+  <div class="sb-title">로지스틱 회귀</div>
+  <a class="sb-link" onclick="showSec('logistic',null)"><span class="sb-dot" style="background:#8b5cf6"></span>개념 & 공식</a>
+  <a class="sb-link" onclick="showSec('logistic',null)"><span class="sb-dot" style="background:#8b5cf6"></span>sklearn 구현</a>
+  <a class="sb-link" onclick="showSec('logistic',null)"><span class="sb-dot" style="background:#8b5cf6"></span>statsmodels Logit</a>
+
+  <div class="sb-title">sklearn & 치트시트</div>
+  <a class="sb-link" onclick="showSec('sklearn',null)"><span class="sb-dot" style="background:#1a56db"></span>전처리·모델·평가</a>
+  <a class="sb-link" onclick="showSec('cheat',null)"><span class="sb-dot" style="background:#f59e0b"></span>최종 치트시트</a>
+</aside>
+
+<main id="content">
+
+<!-- ═══════════════════════════════════ OVERVIEW -->
+<div id="section-overview" class="section active">
+<div class="ph">
+  <span class="ph-badge b-blue">EXAM GUIDE</span>
+  <h1>빅데이터분석기사 실기 완벽 가이드</h1>
+  <p>한국데이터산업진흥원 주관 | Python 기반 데이터 분석 실무 능력 국가 검증</p>
+</div>
+
+<div class="egrid">
+  <div class="ecard ec1"><div class="en">PART 1</div><div class="et">작업형 1유형</div><div class="es">40점</div><div class="ed">데이터 처리·가공<br>pandas / numpy<br>3~5문제</div></div>
+  <div class="ecard ec2"><div class="en">PART 2</div><div class="et">작업형 2유형</div><div class="es">40점</div><div class="ed">머신러닝 모델링<br>분류 / 회귀<br>1문제</div></div>
+  <div class="ecard ec3"><div class="en">PART 3</div><div class="et">작업형 3유형</div><div class="es">20점</div><div class="ed">통계 검정 분석<br>가설검정 / 상관<br>2문제</div></div>
+</div>
+
+<div class="box box-info"><div class="box-title">📌 합격 기준</div>
+<p><strong>총점 60점 이상</strong> (100점 만점) + 각 유형 <strong>40% 이상</strong> 동시 충족</p>
+<p>1유형 ≥ 16점 &nbsp;|&nbsp; 2유형 ≥ 16점 &nbsp;|&nbsp; 3유형 ≥ 8점</p></div>
+
+<h2>🖥 시험 환경</h2>
+<div class="tw"><table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+<tr><td><strong>시험시간</strong></td><td>180분</td></tr>
+<tr><td><strong>언어</strong></td><td>Python 3.x</td></tr>
+<tr><td><strong>환경</strong></td><td>Jupyter Notebook (브라우저 기반)</td></tr>
+<tr><td><strong>주요 라이브러리</strong></td><td><code>pandas</code> <code>numpy</code> <code>scipy</code> <code>sklearn</code> <code>statsmodels</code> <code>xgboost</code></td></tr>
+<tr><td><strong>인터넷</strong></td><td>사용 불가 (공식 도움말 제공)</td></tr>
+<tr><td><strong>제출</strong></td><td>print() 출력값 또는 CSV 파일 제출</td></tr>
+</tbody></table></div>
+
+<h2>⚡ 유형별 핵심 전략</h2>
+<div class="cg">
+<div class="card"><div class="card-icon">⏱️</div><div class="card-title">시간 배분</div><div class="card-desc">1유형 55분 → 2유형 80분 → 3유형 35분 → 검토 10분. 2유형 템플릿을 사전에 완성해두면 시간 단축.</div></div>
+<div class="card"><div class="card-icon">🔧</div><div class="card-title">1유형 전략</div><div class="card-desc">groupby·apply·fillna·merge 완전 숙달. 조건필터+집계 패턴이 80% 이상. reset_index() 습관화.</div></div>
+<div class="card"><div class="card-icon">🤖</div><div class="card-title">2유형 전략</div><div class="card-desc">분류/회귀 템플릿 각각 완성. RandomForest·GBM 위주. predict_proba vs predict 구분 철저.</div></div>
+<div class="card"><div class="card-icon">📐</div><div class="card-title">3유형 전략</div><div class="card-desc">t검정 3종·카이제곱·ANOVA 코드 암기. p-value < α 해석 패턴 정확히. dropna() 필수.</div></div>
+<div class="card"><div class="card-icon">🧪</div><div class="card-title">scipy 활용</div><div class="card-desc">scipy.stats 가 핵심. 분포별 pdf/cdf/ppf 함수와 검정 함수 동시 파악. statsmodels 보조 활용.</div></div>
+<div class="card"><div class="card-icon">📊</div><div class="card-title">회귀/로지스틱</div><div class="card-desc">OLS summary() 읽는 법, 계수·p-value·R² 해석. sklearn LogisticRegression 확률 추출 방법 숙달.</div></div>
+</div>
+</div>
+
+
+<!-- ═══════════════════════════════════ PART1 -->
+<div id="section-part1" class="section">
+<div class="ph"><span class="ph-badge b-green">PART 1 · 40점</span><h1>작업형 1유형 — 데이터 처리 & 가공</h1><p>pandas/numpy를 이용한 데이터 처리·집계·변환 문제. 3~5문제 출제.</p></div>
+
+<h2>1. 데이터 로드 & 기본 탐색</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 데이터 로드 & 탐색</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">import</span> <span class="i">pandas</span> <span class="k">as</span> pd
+<span class="k">import</span> <span class="i">numpy</span> <span class="k">as</span> np
+
+df = pd.read_csv(<span class="s">'data.csv'</span>)
+df = pd.read_csv(<span class="s">'data.csv'</span>, encoding=<span class="s">'cp949'</span>)   <span class="c"># 한글 깨짐 시</span>
+df = pd.read_csv(<span class="s">'data.csv'</span>, encoding=<span class="s">'utf-8-sig'</span>)
+
+df.shape            <span class="c"># (행수, 열수)</span>
+df.info()           <span class="c"># 타입·결측치 수</span>
+df.describe()       <span class="c"># 수치형 기술통계</span>
+df.describe(include=<span class="s">'object'</span>)  <span class="c"># 범주형 기술통계</span>
+df.isnull().sum()   <span class="c"># 컬럼별 결측치 수</span>
+df.dtypes           <span class="c"># 타입 확인</span>
+df.columns.tolist() <span class="c"># 컬럼명 리스트</span>
+df.nunique()        <span class="c"># 컬럼별 고유값 개수</span></pre></div>
+
+<h2>2. 조건 필터링</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 조건 필터링</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># 단일 조건</span>
+df[df[<span class="s">'age'</span>] >= <span class="m">30</span>]
+df[df[<span class="s">'gender'</span>] == <span class="s">'M'</span>]
+
+<span class="c"># 복합 조건 (&  |  ~)</span>
+df[(df[<span class="s">'age'</span>] >= <span class="m">30</span>) &amp; (df[<span class="s">'gender'</span>] == <span class="s">'M'</span>)]
+df[(df[<span class="s">'score'</span>] > <span class="m">80</span>) | (df[<span class="s">'grade'</span>] == <span class="s">'A'</span>)]
+df[~(df[<span class="s">'city'</span>] == <span class="s">'서울'</span>)]
+
+<span class="c"># isin / between</span>
+df[df[<span class="s">'city'</span>].isin([<span class="s">'서울'</span>,<span class="s">'부산'</span>])]
+df[df[<span class="s">'age'</span>].between(<span class="m">20</span>, <span class="m">40</span>)]
+
+<span class="c"># 문자열 조건</span>
+df[df[<span class="s">'name'</span>].str.contains(<span class="s">'김'</span>, na=<span class="k">False</span>)]
+df[df[<span class="s">'code'</span>].str.startswith(<span class="s">'A'</span>)]
+df[df[<span class="s">'email'</span>].str.endswith(<span class="s">'.com'</span>)]
+
+<span class="c"># 결측치 조건</span>
+df[df[<span class="s">'col'</span>].isnull()]
+df[df[<span class="s">'col'</span>].notna()]
+
+<span class="c"># query 문법</span>
+df.query(<span class="s">'age >= 30 and gender == "M"'</span>)</pre></div>
+
+<h2>3. 결측치 처리</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 결측치 처리</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># 결측치 현황</span>
+df.isnull().sum()
+df.isnull().mean() * <span class="m">100</span>  <span class="c"># 비율(%)</span>
+
+<span class="c"># 제거</span>
+df.dropna()
+df.dropna(subset=[<span class="s">'col1'</span>, <span class="s">'col2'</span>])
+df.dropna(how=<span class="s">'all'</span>)       <span class="c"># 모두 NaN인 행만</span>
+
+<span class="c"># 채우기</span>
+df[<span class="s">'col'</span>] = df[<span class="s">'col'</span>].fillna(<span class="m">0</span>)
+df[<span class="s">'col'</span>] = df[<span class="s">'col'</span>].fillna(df[<span class="s">'col'</span>].mean())
+df[<span class="s">'col'</span>] = df[<span class="s">'col'</span>].fillna(df[<span class="s">'col'</span>].median())
+df[<span class="s">'col'</span>] = df[<span class="s">'col'</span>].fillna(df[<span class="s">'col'</span>].mode()[<span class="m">0</span>])
+df[<span class="s">'col'</span>] = df[<span class="s">'col'</span>].fillna(method=<span class="s">'ffill'</span>)  <span class="c"># 앞 값</span>
+df[<span class="s">'col'</span>] = df[<span class="s">'col'</span>].fillna(method=<span class="s">'bfill'</span>)  <span class="c"># 뒤 값</span>
+df[<span class="s">'col'</span>] = df[<span class="s">'col'</span>].interpolate()             <span class="c"># 보간</span></pre></div>
+
+<h2>4. groupby 집계 ★ 핵심</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · groupby 집계</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># 기본</span>
+df.groupby(<span class="s">'dept'</span>)[<span class="s">'sales'</span>].sum()
+df.groupby(<span class="s">'dept'</span>)[<span class="s">'sales'</span>].agg([<span class="s">'sum'</span>,<span class="s">'mean'</span>,<span class="s">'count'</span>])
+
+<span class="c"># 복수 키</span>
+df.groupby([<span class="s">'region'</span>, <span class="s">'month'</span>])[<span class="s">'sales'</span>].sum().reset_index()
+
+<span class="c"># 이름 붙인 agg</span>
+df.groupby(<span class="s">'dept'</span>).agg(
+    총합=(<span class="s">'sales'</span>, <span class="s">'sum'</span>),
+    평균=(<span class="s">'sales'</span>, <span class="s">'mean'</span>),
+    건수=(<span class="s">'sales'</span>, <span class="s">'count'</span>)
+).reset_index()
+
+<span class="c"># 정렬 후 상위 N</span>
+df.groupby(<span class="s">'dept'</span>)[<span class="s">'sales'</span>].sum().sort_values(ascending=<span class="k">False</span>).head(<span class="m">3</span>)
+
+<span class="c"># transform: 그룹 통계를 원본 행에 매핑</span>
+df[<span class="s">'g_mean'</span>] = df.groupby(<span class="s">'dept'</span>)[<span class="s">'sales'</span>].transform(<span class="s">'mean'</span>)
+df[<span class="s">'ratio'</span>]  = df[<span class="s">'sales'</span>] / df[<span class="s">'g_mean'</span>] * <span class="m">100</span>
+
+<span class="c"># 그룹 내 순위</span>
+df[<span class="s">'rank'</span>] = df.groupby(<span class="s">'dept'</span>)[<span class="s">'sales'</span>].rank(ascending=<span class="k">False</span>, method=<span class="s">'min'</span>)</pre></div>
+
+<h2>5. 파생변수 & 변환</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 파생변수 & 변환</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># apply / lambda</span>
+df[<span class="s">'grade'</span>] = df[<span class="s">'score'</span>].apply(<span class="k">lambda</span> x: <span class="s">'A'</span> <span class="k">if</span> x>=<span class="m">90</span> <span class="k">else</span> (<span class="s">'B'</span> <span class="k">if</span> x>=<span class="m">80</span> <span class="k">else</span> <span class="s">'C'</span>))
+
+<span class="c"># np.where (2분기)</span>
+df[<span class="s">'pass'</span>] = np.where(df[<span class="s">'score'</span>] >= <span class="m">60</span>, <span class="s">'합격'</span>, <span class="s">'불합격'</span>)
+
+<span class="c"># np.select (다중 조건)</span>
+conds   = [df[<span class="s">'score'</span>]>=<span class="m">90</span>, df[<span class="s">'score'</span>]>=<span class="m">80</span>, df[<span class="s">'score'</span>]>=<span class="m">70</span>]
+choices = [<span class="s">'A'</span>, <span class="s">'B'</span>, <span class="s">'C'</span>]
+df[<span class="s">'grade'</span>] = np.select(conds, choices, default=<span class="s">'D'</span>)
+
+<span class="c"># pd.cut (구간 분할)</span>
+df[<span class="s">'ag'</span>] = pd.cut(df[<span class="s">'age'</span>], bins=[<span class="m">0</span>,<span class="m">20</span>,<span class="m">40</span>,<span class="m">60</span>,<span class="m">100</span>],
+                  labels=[<span class="s">'청소년'</span>,<span class="s">'청년'</span>,<span class="s">'중년'</span>,<span class="s">'장년'</span>])
+
+<span class="c"># pd.qcut (분위 분할)</span>
+df[<span class="s">'qt'</span>] = pd.qcut(df[<span class="s">'score'</span>], q=<span class="m">4</span>, labels=[<span class="s">'Q1'</span>,<span class="s">'Q2'</span>,<span class="s">'Q3'</span>,<span class="s">'Q4'</span>])
+
+<span class="c"># 날짜 변환</span>
+df[<span class="s">'date'</span>]  = pd.to_datetime(df[<span class="s">'date'</span>])
+df[<span class="s">'year'</span>]  = df[<span class="s">'date'</span>].dt.year
+df[<span class="s">'month'</span>] = df[<span class="s">'date'</span>].dt.month
+df[<span class="s">'diff'</span>]  = (df[<span class="s">'end'</span>] - df[<span class="s">'start'</span>]).dt.days</pre></div>
+
+<h2>6. 병합 & 기타</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · merge & pivot</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># merge (SQL JOIN)</span>
+pd.merge(df1, df2, on=<span class="s">'key'</span>)                    <span class="c"># inner</span>
+pd.merge(df1, df2, on=<span class="s">'key'</span>, how=<span class="s">'left'</span>)        <span class="c"># left</span>
+pd.merge(df1, df2, on=<span class="s">'key'</span>, how=<span class="s">'outer'</span>)       <span class="c"># full outer</span>
+
+<span class="c"># pivot_table</span>
+df.pivot_table(values=<span class="s">'sales'</span>, index=<span class="s">'region'</span>,
+               columns=<span class="s">'month'</span>, aggfunc=<span class="s">'sum'</span>, fill_value=<span class="m">0</span>)
+
+<span class="c"># 중복 제거</span>
+df.drop_duplicates(subset=[<span class="s">'id'</span>])
+
+<span class="c"># 유용한 함수들</span>
+df[<span class="s">'col'</span>].value_counts()         <span class="c"># 빈도</span>
+df[<span class="s">'col'</span>].value_counts(normalize=<span class="k">True</span>)  <span class="c"># 비율</span>
+df.nlargest(<span class="m">5</span>, <span class="s">'sales'</span>)           <span class="c"># 상위 5행</span>
+df[<span class="s">'col'</span>].clip(lower=<span class="m">0</span>, upper=<span class="m">100</span>)  <span class="c"># 값 제한</span>
+df[<span class="s">'col'</span>].rank(method=<span class="s">'min'</span>)     <span class="c"># 순위</span></pre></div>
+
+<div class="box box-warn"><div class="box-title">⚠️ 1유형 자주 틀리는 포인트</div>
+<p>① groupby 후 <strong>reset_index()</strong> 항상 호출</p>
+<p>② fillna/dropna는 <strong>재할당</strong> 필수 — <code>df['col'] = df['col'].fillna(0)</code></p>
+<p>③ 문자열 비교 전 <strong>str.strip()</strong>으로 공백 제거</p>
+<p>④ 소수점 요구 시 <strong>round(val, 자리수)</strong> 또는 <code>f"{val:.4f}"</code></p>
+</div>
+</div>
+
+
+<!-- ═══════════════════════════════════ PART2 -->
+<div id="section-part2" class="section">
+<div class="ph"><span class="ph-badge b-yellow">PART 2 · 40점</span><h1>작업형 2유형 — 머신러닝 모델링</h1><p>분류 또는 회귀 1문제. CSV 파일 제출 방식. 전처리→모델→예측→제출 흐름.</p></div>
+
+<div class="itabs">
+  <button class="itab active" onclick="showIT(this,'clf')">분류 (Classification)</button>
+  <button class="itab" onclick="showIT(this,'reg')">회귀 (Regression)</button>
+  <button class="itab" onclick="showIT(this,'metrics')">평가 지표</button>
+  <button class="itab" onclick="showIT(this,'preproc')">전처리 패턴</button>
+</div>
+
+<div id="clf" class="icontent active">
+<h3>🔵 분류 완전 템플릿</h3>
+<div class="cw"><div class="ch"><span class="lang">Python · 분류 완전 템플릿</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">import</span> <span class="i">pandas</span> <span class="k">as</span> pd
+<span class="k">import</span> <span class="i">numpy</span> <span class="k">as</span> np
+<span class="k">from</span> <span class="i">sklearn.model_selection</span> <span class="k">import</span> train_test_split
+<span class="k">from</span> <span class="i">sklearn.preprocessing</span> <span class="k">import</span> LabelEncoder, StandardScaler
+<span class="k">from</span> <span class="i">sklearn.ensemble</span> <span class="k">import</span> RandomForestClassifier, GradientBoostingClassifier
+<span class="k">from</span> <span class="i">sklearn.metrics</span> <span class="k">import</span> roc_auc_score, accuracy_score, f1_score
+
+<span class="c"># 1. 데이터 로드</span>
+train = pd.read_csv(<span class="s">'train.csv'</span>)
+test  = pd.read_csv(<span class="s">'test.csv'</span>)
+target = <span class="s">'target'</span>
+y = train[target].copy()
+X = train.drop(columns=[target]).copy()
+
+<span class="c"># 2. 결측치 처리</span>
+for col <span class="k">in</span> X.select_dtypes(include=<span class="s">'number'</span>).columns:
+    m = X[col].median()
+    X[col]    = X[col].fillna(m)
+    test[col] = test[col].fillna(m)
+for col <span class="k">in</span> X.select_dtypes(include=<span class="s">'object'</span>).columns:
+    m = X[col].mode()[<span class="m">0</span>]
+    X[col]    = X[col].fillna(m)
+    test[col] = test[col].fillna(m)
+
+<span class="c"># 3. 레이블 인코딩</span>
+le = LabelEncoder()
+for col <span class="k">in</span> X.select_dtypes(include=<span class="s">'object'</span>).columns:
+    X[col]    = le.fit_transform(X[col].astype(str))
+    test[col] = le.transform(test[col].astype(str))
+
+<span class="c"># 4. 학습/검증 분리</span>
+X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=<span class="m">0.2</span>, random_state=<span class="m">42</span>)
+
+<span class="c"># 5. 모델 학습</span>
+model = RandomForestClassifier(n_estimators=<span class="m">200</span>, random_state=<span class="m">42</span>)
+model.fit(X_tr, y_tr)
+
+<span class="c"># 6. 성능 확인</span>
+y_prob = model.predict_proba(X_val)[:,<span class="m">1</span>]
+<span class="n">print</span>(<span class="s">f"AUC: {roc_auc_score(y_val, y_prob):.4f}"</span>)
+
+<span class="c"># 7. 예측 & 제출 (AUC 채점이면 확률값 제출)</span>
+pred = model.predict_proba(test)[:,<span class="m">1</span>]
+submission = pd.DataFrame({<span class="s">'id'</span>: test[<span class="s">'id'</span>], <span class="s">'target'</span>: pred})
+submission.to_csv(<span class="s">'result.csv'</span>, index=<span class="k">False</span>)
+<span class="n">print</span>(submission.head())</pre></div>
+</div>
+
+<div id="reg" class="icontent">
+<h3>🟢 회귀 완전 템플릿</h3>
+<div class="cw"><div class="ch"><span class="lang">Python · 회귀 완전 템플릿</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">from</span> <span class="i">sklearn.ensemble</span> <span class="k">import</span> GradientBoostingRegressor
+<span class="k">from</span> <span class="i">sklearn.metrics</span> <span class="k">import</span> mean_squared_error, mean_absolute_error, r2_score
+
+train = pd.read_csv(<span class="s">'train.csv'</span>)
+test  = pd.read_csv(<span class="s">'test.csv'</span>)
+target = <span class="s">'price'</span>
+y = train[target].copy()
+X = train.drop(columns=[target]).copy()
+
+<span class="c"># 결측치·인코딩 (분류와 동일)</span>
+<span class="c"># ...</span>
+
+<span class="c"># 이상치 제거 (IQR)</span>
+Q1, Q3 = y.quantile(<span class="m">0.25</span>), y.quantile(<span class="m">0.75</span>)
+IQR = Q3 - Q1
+mask = (y >= Q1 - <span class="m">1.5</span>*IQR) &amp; (y <= Q3 + <span class="m">1.5</span>*IQR)
+X, y = X[mask].reset_index(drop=<span class="k">True</span>), y[mask].reset_index(drop=<span class="k">True</span>)
+
+<span class="c"># 학습</span>
+X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=<span class="m">0.2</span>, random_state=<span class="m">42</span>)
+model = GradientBoostingRegressor(n_estimators=<span class="m">300</span>, learning_rate=<span class="m">0.05</span>, random_state=<span class="m">42</span>)
+model.fit(X_tr, y_tr)
+
+<span class="c"># 평가</span>
+yp = model.predict(X_val)
+<span class="n">print</span>(<span class="s">f"RMSE: {mean_squared_error(y_val,yp)**0.5:.4f}"</span>)
+<span class="n">print</span>(<span class="s">f"MAE : {mean_absolute_error(y_val,yp):.4f}"</span>)
+<span class="n">print</span>(<span class="s">f"R²  : {r2_score(y_val,yp):.4f}"</span>)
+
+<span class="c"># 제출</span>
+pred = model.predict(test)
+pd.DataFrame({<span class="s">'id'</span>: test[<span class="s">'id'</span>], <span class="s">'target'</span>: pred}).to_csv(<span class="s">'result.csv'</span>, index=<span class="k">False</span>)</pre></div>
+</div>
+
+<div id="metrics" class="icontent">
+<h3>📊 성능 평가 지표 완전 정리</h3>
+<div class="tw"><table><thead><tr><th>유형</th><th>지표</th><th>공식</th><th>함수</th><th>특징</th></tr></thead><tbody>
+<tr><td rowspan="5"><strong>분류</strong></td><td>Accuracy</td><td>맞은수/전체수</td><td><code>accuracy_score</code></td><td>불균형 데이터 부적합</td></tr>
+<tr><td>Precision</td><td>TP/(TP+FP)</td><td><code>precision_score</code></td><td>FP 최소화 시</td></tr>
+<tr><td>Recall</td><td>TP/(TP+FN)</td><td><code>recall_score</code></td><td>FN 최소화 시</td></tr>
+<tr><td>F1-Score</td><td>2*P*R/(P+R)</td><td><code>f1_score</code></td><td>불균형 데이터</td></tr>
+<tr><td>AUC-ROC</td><td>ROC 아래 면적</td><td><code>roc_auc_score</code></td><td>이진분류 대표지표</td></tr>
+<tr><td rowspan="3"><strong>회귀</strong></td><td>RMSE</td><td>√MSE</td><td><code>mean_squared_error**0.5</code></td><td>이상치 민감</td></tr>
+<tr><td>MAE</td><td>Σ|y-ŷ|/n</td><td><code>mean_absolute_error</code></td><td>이상치 강건</td></tr>
+<tr><td>R²</td><td>1-SS_res/SS_tot</td><td><code>r2_score</code></td><td>설명력 (1에 가까울수록)</td></tr>
+</tbody></table></div>
+<div class="cw"><div class="ch"><span class="lang">Python · 평가지표 전체 코드</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">from</span> <span class="i">sklearn.metrics</span> <span class="k">import</span> (
+    accuracy_score, precision_score, recall_score,
+    f1_score, roc_auc_score, confusion_matrix,
+    mean_squared_error, mean_absolute_error, r2_score
+)
+<span class="c"># 분류</span>
+y_pred  = model.predict(X_val)
+y_proba = model.predict_proba(X_val)[:,<span class="m">1</span>]
+<span class="n">print</span>(accuracy_score(y_val, y_pred))
+<span class="n">print</span>(f1_score(y_val, y_pred, average=<span class="s">'binary'</span>))   <span class="c"># 이진</span>
+<span class="n">print</span>(f1_score(y_val, y_pred, average=<span class="s">'macro'</span>))    <span class="c"># 다중</span>
+<span class="n">print</span>(roc_auc_score(y_val, y_proba))
+<span class="n">print</span>(confusion_matrix(y_val, y_pred))
+
+<span class="c"># 회귀</span>
+rmse = mean_squared_error(y_val, y_pred)**<span class="m">0.5</span>
+<span class="n">print</span>(rmse, mean_absolute_error(y_val,y_pred), r2_score(y_val,y_pred))</pre></div>
+</div>
+
+<div id="preproc" class="icontent">
+<h3>🔧 전처리 심화 패턴</h3>
+<div class="cw"><div class="ch"><span class="lang">Python · train+test 합산 전처리</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># train+test 합쳐서 전처리 후 분리 (원핫인코딩 컬럼 맞추기)</span>
+train[<span class="s">'_split'</span>] = <span class="s">'train'</span>
+test[<span class="s">'_split'</span>]  = <span class="s">'test'</span>
+test[target]    = np.nan
+
+all_df = pd.concat([train, test], ignore_index=<span class="k">True</span>)
+
+<span class="c"># 결측치</span>
+for col <span class="k">in</span> all_df.select_dtypes(include=<span class="s">'number'</span>).columns:
+    all_df[col] = all_df[col].fillna(all_df[col].median())
+for col <span class="k">in</span> all_df.select_dtypes(include=<span class="s">'object'</span>).columns:
+    all_df[col] = all_df[col].fillna(all_df[col].mode()[<span class="m">0</span>])
+
+<span class="c"># 원핫인코딩</span>
+all_df = pd.get_dummies(all_df, columns=[<span class="s">'cat1'</span>,<span class="s">'cat2'</span>], drop_first=<span class="k">True</span>)
+
+<span class="c"># 분리</span>
+tr = all_df[all_df[<span class="s">'_split'</span>]==<span class="s">'train'</span>].drop(columns=[<span class="s">'_split'</span>])
+te = all_df[all_df[<span class="s">'_split'</span>]==<span class="s">'test'</span>].drop(columns=[<span class="s">'_split'</span>, target])
+X  = tr.drop(columns=[target]);  y = tr[target]</pre></div>
+</div>
+</div>
+
+
+<!-- ═══════════════════════════════════ PART3 -->
+<div id="section-part3" class="section">
+<div class="ph"><span class="ph-badge b-purple">PART 3 · 20점</span><h1>작업형 3유형 — 통계 검정 분석</h1><p>가설검정 2문제 (각 10점). 검정통계량·p-value·결론 출력.</p></div>
+
+<h2>가설검정 5종 핵심 코드</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 단일표본 t검정</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">from</span> <span class="i">scipy</span> <span class="k">import</span> stats
+
+<span class="c"># 단일표본 t검정: 모집단 평균 = popmean 인지?</span>
+data = df[<span class="s">'weight'</span>].dropna()
+stat, p = stats.ttest_1samp(data, popmean=<span class="m">500</span>)
+<span class="n">print</span>(<span class="s">f"t통계량: {stat:.4f}, p-value: {p:.4f}"</span>)
+<span class="n">print</span>(<span class="s">'기각'</span> <span class="k">if</span> p &lt; <span class="m">0.05</span> <span class="k">else</span> <span class="s">'채택'</span>)
+
+<span class="c"># 단측검정 (greater/less)</span>
+stat, p = stats.ttest_1samp(data, popmean=<span class="m">500</span>, alternative=<span class="s">'greater'</span>)</pre></div>
+
+<div class="cw"><div class="ch"><span class="lang">Python · 독립표본 t검정</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># 독립표본 t검정: 두 집단 평균 차이?</span>
+g1 = df[df[<span class="s">'gender'</span>]==<span class="s">'M'</span>][<span class="s">'height'</span>].dropna()
+g2 = df[df[<span class="s">'gender'</span>]==<span class="s">'F'</span>][<span class="s">'height'</span>].dropna()
+
+<span class="c"># 등분산 검정 (Levene)</span>
+lev_stat, lev_p = stats.levene(g1, g2)
+equal_var = lev_p >= <span class="m">0.05</span>
+
+stat, p = stats.ttest_ind(g1, g2, equal_var=equal_var)
+<span class="n">print</span>(<span class="s">f"Levene p={lev_p:.4f} → {'등분산' if equal_var else '이분산'}"</span>)
+<span class="n">print</span>(<span class="s">f"t통계량: {stat:.4f}, p-value: {p:.4f}"</span>)
+<span class="n">print</span>(<span class="s">'차이 있음'</span> <span class="k">if</span> p &lt; <span class="m">0.05</span> <span class="k">else</span> <span class="s">'차이 없음'</span>)</pre></div>
+
+<div class="cw"><div class="ch"><span class="lang">Python · 대응표본 t검정</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># 대응표본 t검정: 동일 대상 전후 차이?</span>
+before = df[<span class="s">'before'</span>].dropna()
+after  = df[<span class="s">'after'</span>].dropna()
+stat, p = stats.ttest_rel(before, after)
+<span class="n">print</span>(<span class="s">f"t통계량: {stat:.4f}, p-value: {p:.4f}"</span>)
+<span class="n">print</span>(<span class="s">f"평균차이: {(after-before).mean():.4f}"</span>)</pre></div>
+
+<div class="cw"><div class="ch"><span class="lang">Python · 카이제곱 검정</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># 독립성 검정: 두 범주형 변수의 연관성</span>
+ct = pd.crosstab(df[<span class="s">'gender'</span>], df[<span class="s">'pref'</span>])
+chi2, p, dof, expected = stats.chi2_contingency(ct)
+<span class="n">print</span>(<span class="s">f"χ²={chi2:.4f}, dof={dof}, p={p:.4f}"</span>)
+<span class="n">print</span>(<span class="s">'연관있음'</span> <span class="k">if</span> p &lt; <span class="m">0.05</span> <span class="k">else</span> <span class="s">'독립'</span>)
+
+<span class="c"># 적합도 검정</span>
+obs = [<span class="m">30</span>, <span class="m">25</span>, <span class="m">45</span>]
+exp = [sum(obs)/len(obs)] * len(obs)  <span class="c"># 균등 기대</span>
+chi2, p = stats.chisquare(obs, f_exp=exp)</pre></div>
+
+<div class="cw"><div class="ch"><span class="lang">Python · 일원배치 ANOVA</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># 3개 이상 집단 평균 비교</span>
+g1 = df[df[<span class="s">'group'</span>]==<span class="s">'A'</span>][<span class="s">'score'</span>].dropna()
+g2 = df[df[<span class="s">'group'</span>]==<span class="s">'B'</span>][<span class="s">'score'</span>].dropna()
+g3 = df[df[<span class="s">'group'</span>]==<span class="s">'C'</span>][<span class="s">'score'</span>].dropna()
+F, p = stats.f_oneway(g1, g2, g3)
+<span class="n">print</span>(<span class="s">f"F={F:.4f}, p={p:.4f}"</span>)
+
+<span class="c"># 사후검정 (Tukey HSD)</span>
+<span class="k">from</span> <span class="i">statsmodels.stats.multicomp</span> <span class="k">import</span> pairwise_tukeyhsd
+tukey = pairwise_tukeyhsd(df[<span class="s">'score'</span>], df[<span class="s">'group'</span>], alpha=<span class="m">0.05</span>)
+<span class="n">print</span>(tukey)</pre></div>
+
+<h2>비모수 검정 (정규성 불충족 시)</h2>
+<div class="tw"><table><thead><tr><th>모수 검정</th><th>대응 비모수 검정</th><th>함수</th></tr></thead><tbody>
+<tr><td>독립표본 t검정</td><td>Mann-Whitney U</td><td><code>stats.mannwhitneyu(g1, g2)</code></td></tr>
+<tr><td>대응표본 t검정</td><td>Wilcoxon 부호순위</td><td><code>stats.wilcoxon(before, after)</code></td></tr>
+<tr><td>일원배치 ANOVA</td><td>Kruskal-Wallis</td><td><code>stats.kruskal(g1, g2, g3)</code></td></tr>
+</tbody></table></div>
+
+<div class="box box-warn"><div class="box-title">⚠️ 3유형 핵심 주의사항</div>
+<p>① <strong>dropna()</strong> 반드시 먼저 — NaN 있으면 검정 불가</p>
+<p>② <strong>단측/양측</strong> 구분 — "크다/작다" → 단측, "다르다" → 양측(기본)</p>
+<p>③ 독립표본 t검정 전 <strong>Levene 검정</strong>으로 등분산 여부 확인</p>
+<p>④ p-value &lt; 0.05 → H₀ 기각 / p-value ≥ 0.05 → H₀ 채택</p>
+</div>
+</div>
+
+
+<!-- ═══════════════════════════════════ α·β·p-value -->
+<div id="section-abp" class="section">
+<div class="ph"><span class="ph-badge b-red">통계 핵심 개념</span><h1>α · β · p-value 완전 정복</h1><p>가설검정의 핵심 개념. 시험에서 해석 문제로 자주 출제.</p></div>
+
+<h2>가설검정 개념 체계</h2>
+<div class="box box-info"><div class="box-title">📌 귀무가설 vs 대립가설</div>
+<p><strong>H₀ (귀무가설, Null Hypothesis)</strong> — "차이가 없다", "효과가 없다", "기존 주장이 맞다"</p>
+<p><strong>H₁ (대립가설, Alternative Hypothesis)</strong> — "차이가 있다", "효과가 있다", "새로운 주장"</p>
+<p>검정의 목적: 표본 데이터로 H₀을 <strong>기각</strong>할 근거가 충분한지 판단</p>
+</div>
+
+<h2>α (알파) — 유의수준 / 1종 오류</h2>
+<div class="box box-danger"><div class="box-title">❗ 1종 오류 (Type I Error) — α</div>
+<p><strong>정의</strong>: H₀이 <strong>참인데</strong> 잘못 기각하는 오류 (없는 효과를 있다고 판단)</p>
+<p><strong>유의수준 α</strong>: 1종 오류를 허용하는 최대 확률 (보통 0.05 = 5%)</p>
+<p><strong>신뢰수준</strong>: 1 - α = 0.95 (95% 신뢰수준)</p>
+<p>α = 0.05 → 100번 검정 시 5번은 틀려도 허용 (5% 위험 감수)</p>
+</div>
+
+<div class="fbox">
+<span class="fl">α = P(H₀ 기각 | H₀ 참)</span> &nbsp;=&nbsp; <span class="fr">1종 오류 확률 = 유의수준</span><br>
+<span class="fn">일반적으로 α = 0.05 (5%), α = 0.01 (1%), α = 0.10 (10%) 사용</span>
+</div>
+
+<h2>β (베타) — 2종 오류 & 검정력</h2>
+<div class="box box-purple"><div class="box-title">🔵 2종 오류 (Type II Error) — β</div>
+<p><strong>정의</strong>: H₀이 <strong>거짓인데</strong> 기각하지 못하는 오류 (있는 효과를 없다고 판단)</p>
+<p><strong>β 값</strong>: 2종 오류 확률 (통상 0.2 이하로 설정)</p>
+<p><strong>검정력 (Power)</strong>: 1 - β = H₀이 거짓일 때 올바르게 기각할 확률</p>
+<p>검정력이 높을수록 좋은 검정 → 보통 <strong>검정력 ≥ 0.80 (80%)</strong> 권장</p>
+</div>
+
+<div class="fbox">
+<span class="fl">β = P(H₀ 채택 | H₀ 거짓)</span> &nbsp;=&nbsp; <span class="fr">2종 오류 확률</span><br>
+<span class="fn">검정력 (Power) = 1 - β</span>
+</div>
+
+<h2>오류 종류 요약표</h2>
+<div class="abtable"><table><thead><tr><th>구분</th><th>H₀이 실제로 참</th><th>H₀이 실제로 거짓</th></tr></thead><tbody>
+<tr><td><strong>H₀ 채택 (기각 안 함)</strong></td><td style="background:#d1fae5;color:#065f46;font-weight:700">✅ 올바른 결정<br>(1-α)</td><td style="background:#ffe4e6;color:#991b1b;font-weight:700">❌ 2종 오류 (β)<br>β = FN율</td></tr>
+<tr><td><strong>H₀ 기각</strong></td><td style="background:#ffe4e6;color:#991b1b;font-weight:700">❌ 1종 오류 (α)<br>α = FP율</td><td style="background:#d1fae5;color:#065f46;font-weight:700">✅ 올바른 결정<br>검정력 (1-β)</td></tr>
+</tbody></table></div>
+
+<div class="box box-tip"><div class="box-title">💡 α·β 관계</div>
+<p>α를 줄이면 (더 엄격한 기준) → β가 증가 (놓치는 케이스 증가) → 트레이드오프</p>
+<p>표본 크기 n을 늘리면 → α, β 동시에 줄일 수 있음 (검정력 향상)</p>
+</div>
+
+<h2>p-value 완전 이해</h2>
+<div class="box box-info"><div class="box-title">📊 p-value 정의</div>
+<p><strong>p-value</strong> = H₀이 참이라고 가정할 때, 현재 표본 데이터 이상으로 극단적인 결과가 나올 확률</p>
+<p>즉, p-value가 작을수록 = 귀무가설 하에서 이 결과가 나오기 매우 어려운 상황 → H₀ 기각 근거</p>
+</div>
+
+<div class="cw"><div class="ch"><span class="lang">Python · p-value 계산 & 해석</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">from</span> <span class="i">scipy</span> <span class="k">import</span> stats
+
+alpha = <span class="m">0.05</span>   <span class="c"># 유의수준</span>
+stat, pvalue = stats.ttest_1samp(data, popmean=<span class="m">100</span>)
+
+<span class="n">print</span>(<span class="s">f"검정통계량: {stat:.4f}"</span>)
+<span class="n">print</span>(<span class="s">f"p-value   : {pvalue:.4f}"</span>)
+
+<span class="k">if</span> pvalue &lt; alpha:
+    <span class="n">print</span>(<span class="s">f"p({pvalue:.4f}) < α({alpha}) → H₀ 기각 → 통계적으로 유의미"</span>)
+<span class="k">else</span>:
+    <span class="n">print</span>(<span class="s">f"p({pvalue:.4f}) >= α({alpha}) → H₀ 채택 → 유의미한 차이 없음"</span>)
+
+<span class="c"># 신뢰구간으로도 해석 가능</span>
+n = len(data)
+ci = stats.t.interval(<span class="m">0.95</span>, df=n-<span class="m">1</span>, loc=data.mean(), scale=stats.sem(data))
+<span class="n">print</span>(<span class="s">f"95% 신뢰구간: ({ci[0]:.4f}, {ci[1]:.4f})"</span>)
+<span class="c"># 신뢰구간에 H₀의 기댓값 포함되면 → 기각 못 함</span></pre></div>
+
+<h2>p-value 해석 정리</h2>
+<div class="tw"><table><thead><tr><th>p-value</th><th>해석</th><th>유의성</th></tr></thead><tbody>
+<tr><td><strong>p &lt; 0.001</strong></td><td>H₀ 기각 (매우 강한 근거)</td><td>***</td></tr>
+<tr><td><strong>p &lt; 0.01</strong></td><td>H₀ 기각 (강한 근거)</td><td>**</td></tr>
+<tr><td><strong>p &lt; 0.05</strong></td><td>H₀ 기각 (유의미)</td><td>*</td></tr>
+<tr><td><strong>p &lt; 0.10</strong></td><td>경계 (약한 근거, 보통 채택)</td><td>.</td></tr>
+<tr><td><strong>p ≥ 0.10</strong></td><td>H₀ 채택 (근거 없음)</td><td>-</td></tr>
+</tbody></table></div>
+
+<h2>검정력 분석 (Power Analysis)</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 검정력 계산</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">from</span> <span class="i">statsmodels.stats.power</span> <span class="k">import</span> TTestIndPower, TTestOneSampPower
+
+<span class="c"># 독립표본 t검정 검정력 계산</span>
+analysis = TTestIndPower()
+
+<span class="c"># 필요 표본 크기 계산</span>
+n = analysis.solve_power(
+    effect_size=<span class="m">0.5</span>,   <span class="c"># 효과 크기 (Cohen's d)</span>
+    alpha=<span class="m">0.05</span>,        <span class="c"># 유의수준</span>
+    power=<span class="m">0.80</span>,        <span class="c"># 원하는 검정력</span>
+    ratio=<span class="m">1.0</span>          <span class="c"># 두 그룹 크기 비율</span>
+)
+<span class="n">print</span>(<span class="s">f"필요 표본 크기 (각 그룹): {n:.0f}"</span>)
+
+<span class="c"># 주어진 n으로 검정력 계산</span>
+power = analysis.solve_power(
+    effect_size=<span class="m">0.5</span>, alpha=<span class="m">0.05</span>, nobs1=<span class="m">50</span>
+)
+<span class="n">print</span>(<span class="s">f"검정력 (Power): {power:.4f}"</span>)
+
+<span class="c"># Cohen's d (효과 크기)</span>
+<span class="c"># 소: 0.2, 중: 0.5, 대: 0.8</span>
+d = (g1.mean() - g2.mean()) / ((g1.std()**<span class="m">2</span> + g2.std()**<span class="m">2</span>)/<span class="m">2</span>)**<span class="m">0.5</span>
+<span class="n">print</span>(<span class="s">f"Cohen's d: {d:.4f}"</span>)</pre></div>
+</div>
+
+
+<!-- ═══════════════════════════════════ SCIPY -->
+<div id="section-scipy" class="section">
+<div class="ph"><span class="ph-badge b-cyan">scipy 총정리</span><h1>scipy.stats 완전 정복</h1><p>확률분포, 가설검정, 기술통계, 신뢰구간까지 — scipy.stats 전체 함수 총정리</p></div>
+
+<h2>1. 확률분포 함수 체계</h2>
+<div class="box box-info"><div class="box-title">📌 scipy 분포 함수 공통 메서드</div>
+<p>모든 분포 객체는 동일한 4가지 메서드를 가집니다:</p>
+<p><code>.pdf(x)</code> — 확률밀도함수 (연속) &nbsp;|&nbsp; <code>.pmf(x)</code> — 확률질량함수 (이산)</p>
+<p><code>.cdf(x)</code> — 누적분포함수 P(X ≤ x) &nbsp;|&nbsp; <code>.ppf(q)</code> — 분위수 (cdf 역함수)</p>
+<p><code>.sf(x)</code> — 생존함수 P(X > x) = 1-cdf &nbsp;|&nbsp; <code>.rvs(size)</code> — 난수 생성</p>
+</div>
+
+<h3>연속 확률 분포</h3>
+<div class="dgrid">
+<div class="dcard"><div class="dcard-header" style="background:#1d4ed8">정규분포 (Normal)</div>
+<div class="dcard-body">
+<p><strong>파라미터</strong>: loc=μ, scale=σ</p>
+<p><code>stats.norm(loc=0, scale=1)</code></p>
+<p>pdf, cdf, ppf, rvs 사용</p>
+<p><strong>표준화</strong>: z = (x-μ)/σ</p>
+</div></div>
+
+<div class="dcard"><div class="dcard-header" style="background:#0e7490">t분포 (Student's t)</div>
+<div class="dcard-body">
+<p><strong>파라미터</strong>: df=자유도, loc, scale</p>
+<p><code>stats.t(df=n-1)</code></p>
+<p>표본 평균의 분포 (소표본)</p>
+<p>df → ∞ 일 때 정규분포 수렴</p>
+</div></div>
+
+<div class="dcard"><div class="dcard-header" style="background:#065f46">F분포</div>
+<div class="dcard-body">
+<p><strong>파라미터</strong>: dfn, dfd (분자/분모 자유도)</p>
+<p><code>stats.f(dfn=k-1, dfd=n-k)</code></p>
+<p>ANOVA, 분산비 검정에 사용</p>
+<p>항상 양수, 비대칭 분포</p>
+</div></div>
+
+<div class="dcard"><div class="dcard-header" style="background:#9333ea">카이제곱분포 (χ²)</div>
+<div class="dcard-body">
+<p><strong>파라미터</strong>: df=자유도</p>
+<p><code>stats.chi2(df=k)</code></p>
+<p>카이제곱검정, 분산검정에 사용</p>
+<p>정규분포의 제곱합</p>
+</div></div>
+
+<div class="dcard"><div class="dcard-header" style="background:#b45309">지수분포 (Exponential)</div>
+<div class="dcard-body">
+<p><strong>파라미터</strong>: scale=1/λ</p>
+<p><code>stats.expon(scale=1/λ)</code></p>
+<p>대기시간, 수명 분석</p>
+<p>무기억성(Memoryless) 특성</p>
+</div></div>
+
+<div class="dcard"><div class="dcard-header" style="background:#0f766e">균등분포 (Uniform)</div>
+<div class="dcard-body">
+<p><strong>파라미터</strong>: loc=a, scale=b-a</p>
+<p><code>stats.uniform(loc=0, scale=1)</code></p>
+<p>[a, b] 구간 균등 확률</p>
+<p>난수 생성의 기본 분포</p>
+</div></div>
+
+<div class="dcard"><div class="dcard-header" style="background:#be185d">베타분포 (Beta)</div>
+<div class="dcard-body">
+<p><strong>파라미터</strong>: a(α), b(β)</p>
+<p><code>stats.beta(a=2, b=5)</code></p>
+<p>[0,1] 구간 정의, 비율 모델링</p>
+<p>베이지안 사전분포에 사용</p>
+</div></div>
+
+<div class="dcard"><div class="dcard-header" style="background:#7c3aed">감마분포 (Gamma)</div>
+<div class="dcard-body">
+<p><strong>파라미터</strong>: a(shape), scale</p>
+<p><code>stats.gamma(a=2, scale=1)</code></p>
+<p>k번째 사건까지 대기시간</p>
+<p>지수분포의 일반화</p>
+</div></div>
+</div>
+
+<h3>이산 확률 분포</h3>
+<div class="dgrid">
+<div class="dcard"><div class="dcard-header" style="background:#1e40af">이항분포 (Binomial)</div>
+<div class="dcard-body">
+<p><strong>파라미터</strong>: n=시행수, p=성공확률</p>
+<p><code>stats.binom(n=10, p=0.5)</code></p>
+<p>P(X=k) = C(n,k)·p^k·(1-p)^(n-k)</p>
+<p>성공/실패 반복 시행</p>
+</div></div>
+
+<div class="dcard"><div class="dcard-header" style="background:#166534">포아송분포 (Poisson)</div>
+<div class="dcard-body">
+<p><strong>파라미터</strong>: mu=λ (평균 발생 횟수)</p>
+<p><code>stats.poisson(mu=3)</code></p>
+<p>P(X=k) = e^(-λ)·λ^k / k!</p>
+<p>단위 시간/공간 내 사건 수</p>
+</div></div>
+
+<div class="dcard"><div class="dcard-header" style="background:#7c2d12">기하분포 (Geometric)</div>
+<div class="dcard-body">
+<p><strong>파라미터</strong>: p=성공확률</p>
+<p><code>stats.geom(p=0.3)</code></p>
+<p>첫 번째 성공까지 시행 수</p>
+<p>무기억성 (이산)</p>
+</div></div>
+
+<div class="dcard"><div class="dcard-header" style="background:#374151">초기하분포 (Hypergeometric)</div>
+<div class="dcard-body">
+<p><strong>파라미터</strong>: M(전체), n(불량), N(추출)</p>
+<p><code>stats.hypergeom(M, n, N)</code></p>
+<p>복원추출 없이 뽑는 경우</p>
+<p>품질관리, 로또 확률 계산</p>
+</div></div>
+</div>
+
+<h2>2. 확률분포 계산 코드</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 정규분포 계산</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">from</span> <span class="i">scipy</span> <span class="k">import</span> stats
+
+<span class="c"># 표준정규분포 N(0,1)</span>
+norm = stats.norm(loc=<span class="m">0</span>, scale=<span class="m">1</span>)
+
+norm.pdf(<span class="m">0</span>)          <span class="c"># f(0) = 0.3989...</span>
+norm.cdf(<span class="m">1.96</span>)       <span class="c"># P(X ≤ 1.96) = 0.9750</span>
+norm.sf(<span class="m">1.96</span>)        <span class="c"># P(X > 1.96) = 0.0250 (단측 p-value)</span>
+norm.ppf(<span class="m">0.975</span>)      <span class="c"># 임계값 z = 1.96 (양측 95%)</span>
+norm.ppf(<span class="m">0.05</span>)       <span class="c"># z = -1.645 (단측 5%)</span>
+norm.rvs(size=<span class="m">100</span>)   <span class="c"># 표준정규 난수 100개</span>
+
+<span class="c"># 일반 정규분포 N(μ, σ²)</span>
+norm2 = stats.norm(loc=<span class="m">170</span>, scale=<span class="m">10</span>)
+<span class="n">print</span>(norm2.cdf(<span class="m">180</span>))   <span class="c"># P(X ≤ 180)</span>
+<span class="n">print</span>(norm2.ppf(<span class="m">0.9</span>))   <span class="c"># 90번째 백분위 키</span>
+
+<span class="c"># 범위 확률 P(160 ≤ X ≤ 180)</span>
+<span class="n">print</span>(norm2.cdf(<span class="m">180</span>) - norm2.cdf(<span class="m">160</span>))</pre></div>
+
+<div class="cw"><div class="ch"><span class="lang">Python · t·F·χ² 분포 계산</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># t분포 (자유도 df=20)</span>
+t_dist = stats.t(df=<span class="m">20</span>)
+t_dist.ppf(<span class="m">0.975</span>)   <span class="c"># 양측 95% 임계값 t = 2.086</span>
+t_dist.cdf(<span class="m">2.0</span>)     <span class="c"># P(T ≤ 2.0)</span>
+t_dist.sf(<span class="m">2.0</span>)      <span class="c"># P(T > 2.0) = 단측 p-value</span>
+<span class="c"># 양측 p-value = 2 * sf(|t통계량|)</span>
+t_stat = <span class="m">2.5</span>
+p_양측 = <span class="m">2</span> * t_dist.sf(abs(t_stat))
+<span class="n">print</span>(<span class="s">f"양측 p-value: {p_양측:.4f}"</span>)
+
+<span class="c"># F분포 (분자 df1=3, 분모 df2=96)</span>
+f_dist = stats.f(dfn=<span class="m">3</span>, dfd=<span class="m">96</span>)
+f_dist.ppf(<span class="m">0.95</span>)    <span class="c"># 95% 임계값</span>
+f_dist.sf(<span class="m">4.5</span>)      <span class="c"># p-value (우측)</span>
+
+<span class="c"># 카이제곱분포 (df=4)</span>
+chi2 = stats.chi2(df=<span class="m">4</span>)
+chi2.ppf(<span class="m">0.95</span>)      <span class="c"># 95% 임계값 = 9.488</span>
+chi2.sf(<span class="m">7.815</span>)      <span class="c"># p-value</span></pre></div>
+
+<div class="cw"><div class="ch"><span class="lang">Python · 이산분포 계산</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># 이항분포 B(n=10, p=0.3)</span>
+binom = stats.binom(n=<span class="m">10</span>, p=<span class="m">0.3</span>)
+binom.pmf(<span class="m">3</span>)        <span class="c"># P(X=3)</span>
+binom.cdf(<span class="m">3</span>)        <span class="c"># P(X ≤ 3)</span>
+binom.sf(<span class="m">3</span>)         <span class="c"># P(X > 3)</span>
+binom.ppf(<span class="m">0.5</span>)      <span class="c"># 중앙값</span>
+binom.mean()        <span class="c"># n*p = 3.0</span>
+binom.std()         <span class="c"># √(n*p*(1-p))</span>
+
+<span class="c"># 포아송분포 Poi(λ=4)</span>
+poi = stats.poisson(mu=<span class="m">4</span>)
+poi.pmf(<span class="m">2</span>)          <span class="c"># P(X=2)</span>
+poi.cdf(<span class="m">6</span>)          <span class="c"># P(X ≤ 6)</span>
+<span class="c"># 1시간에 평균 4건 → 2시간에 P(X≤6)?</span>
+stats.poisson(mu=<span class="m">8</span>).cdf(<span class="m">6</span>)   <span class="c"># λ*t = 4*2 = 8</span>
+
+<span class="c"># 초기하분포 (전체 N=50, 불량 M=10, 추출 n=5)</span>
+hyp = stats.hypergeom(M=<span class="m">50</span>, n=<span class="m">10</span>, N=<span class="m">5</span>)
+hyp.pmf(<span class="m">1</span>)          <span class="c"># 불량 1개 뽑을 확률</span>
+hyp.cdf(<span class="m">2</span>)          <span class="c"># P(X ≤ 2)</span></pre></div>
+
+<h2>3. 기술통계 함수</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · scipy 기술통계</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">from</span> <span class="i">scipy</span> <span class="k">import</span> stats
+<span class="k">import</span> <span class="i">numpy</span> <span class="k">as</span> np
+
+data = df[<span class="s">'col'</span>].dropna()
+
+<span class="c"># 기술통계</span>
+stats.describe(data)        <span class="c"># 요약통계 (n, min, max, mean, var, skew, kurt)</span>
+result = stats.describe(data)
+<span class="n">print</span>(result.mean, result.variance, result.skewness, result.kurtosis)
+
+stats.sem(data)             <span class="c"># 표준오차 (std / √n)</span>
+stats.iqr(data)             <span class="c"># IQR (Q3 - Q1)</span>
+stats.trim_mean(data, <span class="m">0.1</span>) <span class="c"># 양쪽 10% 제거 절삭평균</span>
+stats.mode(data)            <span class="c"># 최빈값 (구버전 호환)</span>
+stats.gmean(data)           <span class="c"># 기하평균 (양수만)</span>
+stats.hmean(data)           <span class="c"># 조화평균 (양수만)</span>
+
+<span class="c"># z-score 변환</span>
+z_scores = stats.zscore(data)
+
+<span class="c"># 정규화 (0~1)</span>
+normalized = (data - data.min()) / (data.max() - data.min())</pre></div>
+
+<h2>4. 정규성 검정</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 정규성 검정 3종</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># Shapiro-Wilk (소표본 n < 50 권장, 가장 강력)</span>
+stat, p = stats.shapiro(data)
+<span class="n">print</span>(<span class="s">f"Shapiro: stat={stat:.4f}, p={p:.4f}"</span>)
+<span class="n">print</span>(<span class="s">'정규분포 O'</span> <span class="k">if</span> p > <span class="m">0.05</span> <span class="k">else</span> <span class="s">'정규분포 X'</span>)
+
+<span class="c"># Kolmogorov-Smirnov (대표본)</span>
+stat, p = stats.kstest(data, <span class="s">'norm'</span>,
+    args=(data.mean(), data.std()))
+<span class="n">print</span>(<span class="s">f"KS: stat={stat:.4f}, p={p:.4f}"</span>)
+
+<span class="c"># Anderson-Darling</span>
+result = stats.anderson(data, dist=<span class="s">'norm'</span>)
+<span class="n">print</span>(<span class="s">f"Anderson: stat={result.statistic:.4f}"</span>)
+<span class="n">print</span>(<span class="s">"임계값:"</span>, result.critical_values)   <span class="c"># [15%, 10%, 5%, 2.5%, 1%]</span>
+<span class="n">print</span>(<span class="s">"유의수준:"</span>, result.significance_level)
+
+<span class="c"># D'Agostino-Pearson (왜도+첨도 기반)</span>
+stat, p = stats.normaltest(data)
+<span class="n">print</span>(<span class="s">f"D'Agostino: stat={stat:.4f}, p={p:.4f}"</span>)</pre></div>
+
+<h2>5. 신뢰구간 계산</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 신뢰구간 계산</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># 평균의 신뢰구간 (t분포)</span>
+n    = len(data)
+mean = data.mean()
+se   = stats.sem(data)  <span class="c"># = std / sqrt(n)</span>
+
+ci95 = stats.t.interval(<span class="m">0.95</span>, df=n-<span class="m">1</span>, loc=mean, scale=se)
+ci99 = stats.t.interval(<span class="m">0.99</span>, df=n-<span class="m">1</span>, loc=mean, scale=se)
+<span class="n">print</span>(<span class="s">f"95% CI: ({ci95[0]:.4f}, {ci95[1]:.4f})"</span>)
+<span class="n">print</span>(<span class="s">f"99% CI: ({ci99[0]:.4f}, {ci99[1]:.4f})"</span>)
+
+<span class="c"># 대표본일 때 정규분포로 계산</span>
+import numpy <span class="k">as</span> np
+z = stats.norm.ppf(<span class="m">0.975</span>)  <span class="c"># = 1.96</span>
+lower = mean - z * se
+upper = mean + z * se
+<span class="n">print</span>(<span class="s">f"95% CI (z): ({lower:.4f}, {upper:.4f})"</span>)
+
+<span class="c"># 비율의 신뢰구간</span>
+from statsmodels.stats.proportion <span class="k">import</span> proportion_confint
+ci = proportion_confint(count=<span class="m">45</span>, nobs=<span class="m">100</span>, alpha=<span class="m">0.05</span>)
+<span class="n">print</span>(<span class="s">f"비율 95% CI: ({ci[0]:.4f}, {ci[1]:.4f})"</span>)</pre></div>
+
+<h2>6. 상관분석 함수 전체</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 상관분석 3종</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># 피어슨 (정규분포 가정, 선형관계)</span>
+corr, p = stats.pearsonr(x, y)
+<span class="n">print</span>(<span class="s">f"피어슨 r={corr:.4f}, p={p:.4f}"</span>)
+
+<span class="c"># 스피어만 (순위 기반, 단조관계)</span>
+corr, p = stats.spearmanr(x, y)
+<span class="n">print</span>(<span class="s">f"스피어만 ρ={corr:.4f}, p={p:.4f}"</span>)
+
+<span class="c"># 켄달 (순위 기반, 소표본)</span>
+corr, p = stats.kendalltau(x, y)
+<span class="n">print</span>(<span class="s">f"켄달 τ={corr:.4f}, p={p:.4f}"</span>)
+
+<span class="c"># 부분상관 (z변환 후 구간추정)</span>
+<span class="c"># |r| < 0.3: 약한 상관, 0.3~0.7: 중간, > 0.7: 강한 상관</span>
+
+<span class="c"># 상관계수 해석</span>
+<span class="k">def</span> <span class="n">corr_interpret</span>(r):
+    a = abs(r)
+    <span class="k">if</span> a >= <span class="m">0.9</span>: <span class="k">return</span> <span class="s">'매우 강한'</span>
+    <span class="k">elif</span> a >= <span class="m">0.7</span>: <span class="k">return</span> <span class="s">'강한'</span>
+    <span class="k">elif</span> a >= <span class="m">0.5</span>: <span class="k">return</span> <span class="s">'중간'</span>
+    <span class="k">elif</span> a >= <span class="m">0.3</span>: <span class="k">return</span> <span class="s">'약한'</span>
+    <span class="k">else</span>: <span class="k">return</span> <span class="s">'거의 없는'</span>
+<span class="n">print</span>(<span class="s">f"{corr_interpret(corr)} {'양'if corr>0 else '음'}의 상관관계"</span>)</pre></div>
+
+<h2>scipy 가설검정 함수 완전 목록</h2>
+<div class="tw"><table><thead><tr><th>검정명</th><th>함수</th><th>반환값</th><th>사용 상황</th></tr></thead><tbody>
+<tr><td>단일표본 t검정</td><td><code>ttest_1samp(a, popmean)</code></td><td>statistic, pvalue</td><td>모평균 vs 기댓값</td></tr>
+<tr><td>독립표본 t검정</td><td><code>ttest_ind(a, b, equal_var)</code></td><td>statistic, pvalue</td><td>두 독립집단 평균</td></tr>
+<tr><td>대응표본 t검정</td><td><code>ttest_rel(a, b)</code></td><td>statistic, pvalue</td><td>전후 비교</td></tr>
+<tr><td>카이제곱 독립성</td><td><code>chi2_contingency(ct)</code></td><td>chi2, p, dof, exp</td><td>범주형 독립성</td></tr>
+<tr><td>카이제곱 적합도</td><td><code>chisquare(f_obs, f_exp)</code></td><td>statistic, pvalue</td><td>관측vs기대 빈도</td></tr>
+<tr><td>일원배치 ANOVA</td><td><code>f_oneway(g1,g2,...)</code></td><td>statistic, pvalue</td><td>3개+ 집단 평균</td></tr>
+<tr><td>Mann-Whitney U</td><td><code>mannwhitneyu(a, b)</code></td><td>statistic, pvalue</td><td>비모수 독립 비교</td></tr>
+<tr><td>Wilcoxon</td><td><code>wilcoxon(a, b)</code></td><td>statistic, pvalue</td><td>비모수 대응 비교</td></tr>
+<tr><td>Kruskal-Wallis</td><td><code>kruskal(g1,g2,...)</code></td><td>statistic, pvalue</td><td>비모수 다집단</td></tr>
+<tr><td>Levene 등분산</td><td><code>levene(a, b)</code></td><td>statistic, pvalue</td><td>등분산 검정</td></tr>
+<tr><td>Bartlett 등분산</td><td><code>bartlett(a, b)</code></td><td>statistic, pvalue</td><td>등분산(정규성 가정)</td></tr>
+<tr><td>Shapiro-Wilk</td><td><code>shapiro(a)</code></td><td>statistic, pvalue</td><td>정규성 검정</td></tr>
+<tr><td>K-S 검정</td><td><code>kstest(a, 'norm')</code></td><td>statistic, pvalue</td><td>분포 적합도</td></tr>
+<tr><td>피어슨 상관</td><td><code>pearsonr(x, y)</code></td><td>statistic, pvalue</td><td>선형 상관계수</td></tr>
+<tr><td>스피어만 상관</td><td><code>spearmanr(x, y)</code></td><td>correlation, pvalue</td><td>순위 상관계수</td></tr>
+<tr><td>켄달 상관</td><td><code>kendalltau(x, y)</code></td><td>correlation, pvalue</td><td>순위 상관(소표본)</td></tr>
+</tbody></table></div>
+</div>
+
+
+<!-- ═══════════════════════════════════ REGRESSION -->
+<div id="section-regression" class="section">
+<div class="ph"><span class="ph-badge b-orange">회귀분석</span><h1>선형 회귀분석 완전 정복</h1><p>단순·다중 선형회귀, OLS 해석, 회귀 가정 진단까지.</p></div>
+
+<h2>회귀분석 개념</h2>
+<div class="box box-info"><div class="box-title">📌 회귀분석 목적</div>
+<p>종속변수(Y)를 독립변수(X)로 예측·설명하는 통계 기법</p>
+<p><strong>단순 선형회귀</strong>: Y = β₀ + β₁X + ε (독립변수 1개)</p>
+<p><strong>다중 선형회귀</strong>: Y = β₀ + β₁X₁ + β₂X₂ + ... + βₖXₖ + ε (독립변수 여러 개)</p>
+</div>
+
+<div class="fbox">
+<span class="fl">단순 선형회귀</span>: &nbsp; <span class="fr">Ŷ = β̂₀ + β̂₁X</span><br>
+<span class="fn">β̂₁ = Σ(xᵢ-x̄)(yᵢ-ȳ) / Σ(xᵢ-x̄)²</span> &nbsp;&nbsp; <span class="fo">β̂₀ = ȳ - β̂₁x̄</span>
+</div>
+
+<h2>1. statsmodels OLS (추천)</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · statsmodels OLS 단순회귀</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">import</span> <span class="i">statsmodels.api</span> <span class="k">as</span> sm
+<span class="k">import</span> <span class="i">pandas</span> <span class="k">as</span> pd
+
+<span class="c"># 단순 선형회귀</span>
+X = df[<span class="s">'x'</span>]
+y = df[<span class="s">'y'</span>]
+X_const = sm.add_constant(X)   <span class="c"># 상수항(절편) 추가 필수!</span>
+
+model = sm.OLS(y, X_const).fit()
+<span class="n">print</span>(model.summary())
+
+<span class="c"># 주요 결과값 추출</span>
+<span class="n">print</span>(<span class="s">f"절편  β₀ : {model.params['const']:.4f}"</span>)
+<span class="n">print</span>(<span class="s">f"기울기 β₁ : {model.params['x']:.4f}"</span>)
+<span class="n">print</span>(<span class="s">f"R²      : {model.rsquared:.4f}"</span>)
+<span class="n">print</span>(<span class="s">f"수정 R² : {model.rsquared_adj:.4f}"</span>)
+<span class="n">print</span>(<span class="s">f"F-통계량: {model.fvalue:.4f}"</span>)
+<span class="n">print</span>(<span class="s">f"F p-val : {model.f_pvalue:.4f}"</span>)
+<span class="n">print</span>(<span class="s">f"AIC     : {model.aic:.4f}"</span>)
+<span class="n">print</span>(<span class="s">f"BIC     : {model.bic:.4f}"</span>)
+
+<span class="c"># 개별 계수 p-value</span>
+<span class="n">print</span>(model.pvalues)   <span class="c"># 각 변수 t-검정 p-value</span>
+<span class="n">print</span>(model.tvalues)   <span class="c"># 각 변수 t-통계량</span>
+
+<span class="c"># 신뢰구간 (95%)</span>
+<span class="n">print</span>(model.conf_int())
+
+<span class="c"># 예측</span>
+new_x = pd.DataFrame({<span class="s">'x'</span>: [<span class="m">10</span>, <span class="m">20</span>, <span class="m">30</span>]})
+new_x = sm.add_constant(new_x)
+pred = model.predict(new_x)
+<span class="n">print</span>(pred)</pre></div>
+
+<div class="cw"><div class="ch"><span class="lang">Python · statsmodels 다중회귀</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># 다중 선형회귀</span>
+X = df[[<span class="s">'x1'</span>, <span class="s">'x2'</span>, <span class="s">'x3'</span>]]
+y = df[<span class="s">'y'</span>]
+X_const = sm.add_constant(X)
+
+model = sm.OLS(y, X_const).fit()
+<span class="n">print</span>(model.summary())
+
+<span class="c"># 회귀식 출력</span>
+coefs = model.params
+<span class="n">print</span>(<span class="s">f"Ŷ = {coefs['const']:.3f}"</span>, end=<span class="s">''</span>)
+<span class="k">for</span> col <span class="k">in</span> [<span class="s">'x1'</span>,<span class="s">'x2'</span>,<span class="s">'x3'</span>]:
+    sign = <span class="s">'+'</span> <span class="k">if</span> coefs[col] >= <span class="m">0</span> <span class="k">else</span> <span class="s">''</span>
+    <span class="n">print</span>(<span class="s">f" {sign}{coefs[col]:.3f}*{col}"</span>, end=<span class="s">''</span>)
+
+<span class="c"># 잔차 분석</span>
+residuals = model.resid
+fitted    = model.fittedvalues
+<span class="n">print</span>(<span class="s">f"잔차 평균: {residuals.mean():.6f}"</span>)  <span class="c"># ≈ 0 이어야</span>
+<span class="n">print</span>(<span class="s">f"잔차 std : {residuals.std():.4f}"</span>)</pre></div>
+
+<h2>2. sklearn LinearRegression</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · sklearn 선형회귀</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">from</span> <span class="i">sklearn.linear_model</span> <span class="k">import</span> LinearRegression, Ridge, Lasso, ElasticNet
+<span class="k">from</span> <span class="i">sklearn.metrics</span> <span class="k">import</span> mean_squared_error, r2_score
+
+<span class="c"># OLS 선형회귀</span>
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+<span class="n">print</span>(<span class="s">f"절편   : {model.intercept_:.4f}"</span>)
+<span class="n">print</span>(<span class="s">f"계수   : {model.coef_}"</span>)
+<span class="n">print</span>(<span class="s">f"R²     : {model.score(X_val, y_val):.4f}"</span>)
+
+y_pred = model.predict(X_val)
+rmse = mean_squared_error(y_val, y_pred)**<span class="m">0.5</span>
+<span class="n">print</span>(<span class="s">f"RMSE   : {rmse:.4f}"</span>)
+
+<span class="c"># 정규화 회귀 (과적합 방지)</span>
+<span class="c"># Ridge (L2 정규화): 계수 작게 만듦, 다중공선성에 강건</span>
+ridge = Ridge(alpha=<span class="m">1.0</span>)  <span class="c"># alpha = 정규화 강도</span>
+ridge.fit(X_train, y_train)
+
+<span class="c"># Lasso (L1 정규화): 일부 계수를 0으로 → 변수 선택</span>
+lasso = Lasso(alpha=<span class="m">0.1</span>)
+lasso.fit(X_train, y_train)
+
+<span class="c"># ElasticNet (L1+L2 혼합)</span>
+enet = ElasticNet(alpha=<span class="m">0.1</span>, l1_ratio=<span class="m">0.5</span>)
+enet.fit(X_train, y_train)</pre></div>
+
+<h2>3. OLS summary() 읽는 법</h2>
+<div class="tw"><table><thead><tr><th>항목</th><th>의미</th><th>판단 기준</th></tr></thead><tbody>
+<tr><td><strong>R-squared</strong></td><td>설명력 (분산의 몇 % 설명)</td><td>높을수록 좋음 (0~1)</td></tr>
+<tr><td><strong>Adj. R-squared</strong></td><td>변수 수를 조정한 설명력</td><td>변수 추가 시 개선되면 의미 있음</td></tr>
+<tr><td><strong>F-statistic</strong></td><td>모형 전체 유의성 검정</td><td>크고 p &lt; 0.05 이면 모형 유효</td></tr>
+<tr><td><strong>coef</strong></td><td>회귀계수 (기울기/절편)</td><td>X 1단위 증가 시 Y 변화량</td></tr>
+<tr><td><strong>t-value</strong></td><td>개별 계수 유의성 검정</td><td>|t| > 2 이면 대략 유의</td></tr>
+<tr><td><strong>P > |t|</strong></td><td>개별 계수 p-value</td><td>< 0.05 이면 유의미</td></tr>
+<tr><td><strong>AIC / BIC</strong></td><td>모형 비교 기준</td><td>낮을수록 좋은 모형</td></tr>
+<tr><td><strong>Durbin-Watson</strong></td><td>잔차 자기상관 검정</td><td>2에 가까울수록 자기상관 없음</td></tr>
+</tbody></table></div>
+
+<h2>4. 회귀 가정 진단</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 회귀 가정 진단</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre"><span class="c"># 다중공선성 (VIF) 확인</span>
+<span class="k">from</span> <span class="i">statsmodels.stats.outliers_influence</span> <span class="k">import</span> variance_inflation_factor
+
+vif_data = pd.DataFrame()
+vif_data[<span class="s">'feature'</span>] = X.columns
+vif_data[<span class="s">'VIF'</span>] = [variance_inflation_factor(X.values, i) <span class="k">for</span> i <span class="k">in</span> range(X.shape[<span class="m">1</span>])]
+<span class="n">print</span>(vif_data)
+<span class="c"># VIF > 10: 다중공선성 심각, VIF > 5: 주의</span>
+
+<span class="c"># 잔차 정규성 검정</span>
+from scipy <span class="k">import</span> stats
+resid = model.resid
+stat, p = stats.shapiro(resid)
+<span class="n">print</span>(<span class="s">f"잔차 정규성 p={p:.4f}"</span>)
+
+<span class="c"># 이분산성 검정 (Breusch-Pagan)</span>
+<span class="k">from</span> <span class="i">statsmodels.stats.diagnostic</span> <span class="k">import</span> het_breuschpagan
+bp_stat, bp_p, _, _ = het_breuschpagan(resid, X_const)
+<span class="n">print</span>(<span class="s">f"Breusch-Pagan p={bp_p:.4f}"</span>)
+<span class="c"># p < 0.05: 이분산 존재 (문제)</span>
+
+<span class="c"># 자기상관 (Durbin-Watson)</span>
+<span class="k">from</span> <span class="i">statsmodels.stats.stattools</span> <span class="k">import</span> durbin_watson
+dw = durbin_watson(resid)
+<span class="n">print</span>(<span class="s">f"Durbin-Watson: {dw:.4f}"</span>)
+<span class="c"># 1.5 ~ 2.5: 자기상관 없음, < 1.5: 양의 자기상관</span></pre></div>
+</div>
+
+
+<!-- ═══════════════════════════════════ LOGISTIC -->
+<div id="section-logistic" class="section">
+<div class="ph"><span class="ph-badge b-purple">로지스틱 회귀</span><h1>로지스틱 회귀 완전 정복</h1><p>이진·다중 분류, 확률 추정, 오즈비, statsmodels Logit까지.</p></div>
+
+<h2>로지스틱 회귀 개념</h2>
+<div class="box box-info"><div class="box-title">📌 로지스틱 회귀란?</div>
+<p>종속변수가 <strong>범주형(0/1)</strong>일 때 사용하는 분류 모델</p>
+<p>선형회귀의 출력을 <strong>시그모이드(Sigmoid) 함수</strong>로 변환하여 확률(0~1)로 출력</p>
+<p>결정 경계: P(Y=1|X) ≥ 0.5 → 클래스 1, < 0.5 → 클래스 0</p>
+</div>
+
+<div class="fbox">
+<span class="fl">로짓(Logit)</span>: &nbsp; <span class="fr">log(p / (1-p)) = β₀ + β₁X₁ + ... + βₖXₖ</span><br><br>
+<span class="fn">시그모이드</span>: &nbsp; <span class="fo">P(Y=1|X) = 1 / (1 + e^(-(β₀ + β₁X)))</span><br><br>
+<span class="fl">오즈(Odds)</span>: &nbsp; <span class="fr">p / (1-p)</span> &nbsp;&nbsp; <span class="fn">오즈비(OR)</span>: &nbsp; <span class="fo">e^βₖ</span>
+</div>
+
+<h2>1. sklearn LogisticRegression</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · sklearn 로지스틱 회귀</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">from</span> <span class="i">sklearn.linear_model</span> <span class="k">import</span> LogisticRegression
+<span class="k">from</span> <span class="i">sklearn.preprocessing</span> <span class="k">import</span> StandardScaler
+<span class="k">from</span> <span class="i">sklearn.metrics</span> <span class="k">import</span> (
+    accuracy_score, roc_auc_score, classification_report, confusion_matrix
+)
+<span class="k">import</span> <span class="i">numpy</span> <span class="k">as</span> np
+
+<span class="c"># 스케일링 (로지스틱 회귀는 스케일 영향 받음)</span>
+scaler = StandardScaler()
+X_train_s = scaler.fit_transform(X_train)
+X_val_s   = scaler.transform(X_val)
+
+<span class="c"># 모델 학습</span>
+lr = LogisticRegression(
+    C=<span class="m">1.0</span>,           <span class="c"># 정규화 강도 역수 (작을수록 강한 정규화)</span>
+    max_iter=<span class="m">1000</span>,   <span class="c"># 최대 반복 횟수 (수렴 안 되면 늘림)</span>
+    solver=<span class="s">'lbfgs'</span>,  <span class="c"># 'lbfgs', 'liblinear', 'saga'</span>
+    random_state=<span class="m">42</span>,
+    class_weight=<span class="s">'balanced'</span>  <span class="c"># 불균형 데이터 시</span>
+)
+lr.fit(X_train_s, y_train)
+
+<span class="c"># 계수 확인</span>
+<span class="n">print</span>(<span class="s">f"절편: {lr.intercept_}"</span>)
+<span class="n">print</span>(<span class="s">f"계수: {lr.coef_}"</span>)
+
+<span class="c"># 오즈비 (e^계수)</span>
+import numpy <span class="k">as</span> np
+odds_ratio = np.exp(lr.coef_[<span class="m">0</span>])
+<span class="k">for</span> name, odds <span class="k">in</span> zip(X.columns, odds_ratio):
+    <span class="n">print</span>(<span class="s">f"{name}: 오즈비={odds:.4f}"</span>)
+
+<span class="c"># 예측</span>
+y_pred   = lr.predict(X_val_s)        <span class="c"># 클래스 예측</span>
+y_proba  = lr.predict_proba(X_val_s)  <span class="c"># 각 클래스 확률</span>
+y_prob1  = y_proba[:, <span class="m">1</span>]             <span class="c"># 양성 클래스 확률</span>
+
+<span class="n">print</span>(accuracy_score(y_val, y_pred))
+<span class="n">print</span>(roc_auc_score(y_val, y_prob1))
+<span class="n">print</span>(classification_report(y_val, y_pred))
+<span class="n">print</span>(confusion_matrix(y_val, y_pred))</pre></div>
+
+<h2>2. statsmodels Logit (계수 해석 중심)</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · statsmodels Logit</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">import</span> <span class="i">statsmodels.api</span> <span class="k">as</span> sm
+
+X_sm = sm.add_constant(X_train)   <span class="c"># 상수항 추가</span>
+logit_model = sm.Logit(y_train, X_sm).fit()
+
+<span class="n">print</span>(logit_model.summary())
+
+<span class="c"># 주요 결과값</span>
+<span class="n">print</span>(<span class="s">f"계수     : {logit_model.params}"</span>)
+<span class="n">print</span>(<span class="s">f"p-values : {logit_model.pvalues}"</span>)
+<span class="n">print</span>(<span class="s">f"오즈비   : {np.exp(logit_model.params)}"</span>)
+<span class="n">print</span>(<span class="s">f"신뢰구간 : {logit_model.conf_int()}"</span>)
+<span class="n">print</span>(<span class="s">f"LLR p-val: {logit_model.llr_pvalue:.4f}"</span>)  <span class="c"># 모형 전체 유의성</span>
+<span class="n">print</span>(<span class="s">f"Pseudo R²: {logit_model.prsquared:.4f}"</span>)   <span class="c"># McFadden's R²</span>
+<span class="n">print</span>(<span class="s">f"AIC      : {logit_model.aic:.4f}"</span>)
+
+<span class="c"># 예측 (확률 반환)</span>
+X_val_sm = sm.add_constant(X_val)
+prob = logit_model.predict(X_val_sm)  <span class="c"># P(Y=1) 확률값</span>
+y_pred = (prob >= <span class="m">0.5</span>).astype(int)   <span class="c"># 임계값 0.5 기준 분류</span>
+
+<span class="c"># 임계값 조정 (정밀도-재현율 트레이드오프)</span>
+threshold = <span class="m">0.3</span>   <span class="c"># FN 줄이고 싶을 때 낮춤</span>
+y_pred_adj = (prob >= threshold).astype(int)</pre></div>
+
+<h2>3. 오즈비 (Odds Ratio) 해석</h2>
+<div class="tw"><table><thead><tr><th>오즈비 값</th><th>의미</th><th>해석</th></tr></thead><tbody>
+<tr><td><strong>OR > 1</strong></td><td>양의 관계</td><td>X 증가 → Y=1 확률 증가. OR=2: 오즈가 2배</td></tr>
+<tr><td><strong>OR = 1</strong></td><td>관계 없음</td><td>X는 Y에 영향 없음</td></tr>
+<tr><td><strong>OR &lt; 1</strong></td><td>음의 관계</td><td>X 증가 → Y=1 확률 감소. OR=0.5: 오즈가 절반</td></tr>
+</tbody></table></div>
+
+<div class="cw"><div class="ch"><span class="lang">Python · 오즈비 신뢰구간 계산</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre"><span class="c"># statsmodels로 오즈비 95% 신뢰구간</span>
+ci = logit_model.conf_int()
+odds_ci = np.exp(ci)
+odds_ci.columns = [<span class="s">'OR 하한 (95%)'</span>, <span class="s">'OR 상한 (95%)'</span>]
+odds_ci[<span class="s">'오즈비'</span>] = np.exp(logit_model.params)
+<span class="n">print</span>(odds_ci[[<span class="s">'오즈비'</span>, <span class="s">'OR 하한 (95%)'</span>, <span class="s">'OR 상한 (95%)'</span>]])
+
+<span class="c"># 신뢰구간에 1이 포함되면 유의미하지 않음</span></pre></div>
+
+<h2>4. 다중 분류 (Multinomial Logistic)</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 다중 분류 로지스틱</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre"><span class="c"># sklearn: multi_class='multinomial' 또는 'ovr'</span>
+lr_multi = LogisticRegression(
+    multi_class=<span class="s">'multinomial'</span>,  <span class="c"># softmax 기반</span>
+    solver=<span class="s">'lbfgs'</span>,
+    max_iter=<span class="m">1000</span>
+)
+lr_multi.fit(X_train_s, y_train)
+
+y_proba = lr_multi.predict_proba(X_val_s)  <span class="c"># 각 클래스 확률 행렬</span>
+y_pred  = lr_multi.predict(X_val_s)
+
+<span class="k">from</span> <span class="i">sklearn.metrics</span> <span class="k">import</span> f1_score
+f1 = f1_score(y_val, y_pred, average=<span class="s">'macro'</span>)  <span class="c"># 다중분류</span>
+<span class="n">print</span>(<span class="s">f"Macro F1: {f1:.4f}"</span>)
+
+<span class="c"># statsmodels MNLogit</span>
+mn_model = sm.MNLogit(y_train, sm.add_constant(X_train)).fit()
+<span class="n">print</span>(mn_model.summary())</pre></div>
+
+<h2>로지스틱 vs 선형 회귀 비교</h2>
+<div class="tw"><table><thead><tr><th>구분</th><th>선형 회귀</th><th>로지스틱 회귀</th></tr></thead><tbody>
+<tr><td><strong>종속변수</strong></td><td>연속형 (실수)</td><td>범주형 (0/1)</td></tr>
+<tr><td><strong>출력</strong></td><td>실수값 (예측값)</td><td>확률 (0~1)</td></tr>
+<tr><td><strong>연결함수</strong></td><td>항등함수</td><td>시그모이드</td></tr>
+<tr><td><strong>손실함수</strong></td><td>MSE (최소제곱)</td><td>Log-likelihood (최대우도)</td></tr>
+<tr><td><strong>계수 해석</strong></td><td>Y의 직접 변화량</td><td>로그 오즈(log odds)의 변화량</td></tr>
+<tr><td><strong>평가지표</strong></td><td>RMSE, R²</td><td>AUC, F1, Accuracy</td></tr>
+<tr><td><strong>statsmodels</strong></td><td><code>OLS</code></td><td><code>Logit</code></td></tr>
+</tbody></table></div>
+</div>
+
+
+<!-- ═══════════════════════════════════ SKLEARN -->
+<div id="section-sklearn" class="section">
+<div class="ph"><span class="ph-badge b-blue">sklearn 총정리</span><h1>scikit-learn 완전 정복</h1><p>전처리·모델·평가·교차검증·Pipeline까지 2유형 필수 라이브러리 총정리</p></div>
+
+<h2>전처리 (Preprocessing)</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 인코딩 & 스케일링</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">from</span> <span class="i">sklearn.preprocessing</span> <span class="k">import</span> (
+    LabelEncoder,     <span class="c"># 순서형/이진 범주형 → 정수</span>
+    OrdinalEncoder,   <span class="c"># 순서 있는 범주형</span>
+    OneHotEncoder,    <span class="c"># 명목형 → 원핫벡터</span>
+    StandardScaler,   <span class="c"># 표준화 (mean=0, std=1)</span>
+    MinMaxScaler,     <span class="c"># 정규화 (0~1)</span>
+    RobustScaler,     <span class="c"># 이상치 강건 (IQR 기반)</span>
+    MaxAbsScaler,     <span class="c"># 절대최대값으로 나눔 (-1~1)</span>
+    PowerTransformer, <span class="c"># 정규분포화 변환 (Yeo-Johnson)</span>
+)
+
+<span class="c"># LabelEncoder</span>
+le = LabelEncoder()
+X_train[<span class="s">'col'</span>] = le.fit_transform(X_train[<span class="s">'col'</span>])
+X_test[<span class="s">'col'</span>]  = le.transform(X_test[<span class="s">'col'</span>])    <span class="c"># fit 없이!</span>
+le.classes_                                         <span class="c"># 클래스 목록</span>
+
+<span class="c"># OneHotEncoder (pandas 방식이 더 편함)</span>
+X = pd.get_dummies(X, columns=[<span class="s">'city'</span>,<span class="s">'dept'</span>], drop_first=<span class="k">True</span>)
+
+<span class="c"># StandardScaler</span>
+sc = StandardScaler()
+X_train_s = sc.fit_transform(X_train)   <span class="c"># fit+transform</span>
+X_test_s  = sc.transform(X_test)        <span class="c"># transform만</span>
+sc.mean_, sc.scale_                      <span class="c"># 학습된 평균, 표준편차</span></pre></div>
+
+<h2>주요 모델 목록</h2>
+<div class="tw"><table><thead><tr><th>모델</th><th>임포트</th><th>용도</th><th>주요 파라미터</th></tr></thead><tbody>
+<tr><td><strong>RandomForest</strong></td><td><code>ensemble.RandomForestClassifier</code></td><td>분류/회귀</td><td>n_estimators, max_depth</td></tr>
+<tr><td><strong>GradientBoosting</strong></td><td><code>ensemble.GradientBoostingClassifier</code></td><td>분류/회귀</td><td>n_estimators, learning_rate</td></tr>
+<tr><td><strong>XGBoost</strong></td><td><code>xgboost.XGBClassifier</code></td><td>분류/회귀</td><td>n_estimators, learning_rate, subsample</td></tr>
+<tr><td><strong>LogisticRegression</strong></td><td><code>linear_model.LogisticRegression</code></td><td>분류</td><td>C, max_iter, solver</td></tr>
+<tr><td><strong>SVM</strong></td><td><code>svm.SVC</code></td><td>분류</td><td>C, kernel, gamma</td></tr>
+<tr><td><strong>KNN</strong></td><td><code>neighbors.KNeighborsClassifier</code></td><td>분류/회귀</td><td>n_neighbors, weights</td></tr>
+<tr><td><strong>DecisionTree</strong></td><td><code>tree.DecisionTreeClassifier</code></td><td>분류/회귀</td><td>max_depth, min_samples_leaf</td></tr>
+<tr><td><strong>LinearRegression</strong></td><td><code>linear_model.LinearRegression</code></td><td>회귀</td><td>fit_intercept</td></tr>
+<tr><td><strong>Ridge</strong></td><td><code>linear_model.Ridge</code></td><td>회귀</td><td>alpha (L2)</td></tr>
+<tr><td><strong>Lasso</strong></td><td><code>linear_model.Lasso</code></td><td>회귀</td><td>alpha (L1)</td></tr>
+</tbody></table></div>
+
+<h2>교차검증 & 하이퍼파라미터 튜닝</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 교차검증 & GridSearch</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="k">from</span> <span class="i">sklearn.model_selection</span> <span class="k">import</span> (
+    train_test_split, cross_val_score,
+    GridSearchCV, RandomizedSearchCV, StratifiedKFold
+)
+
+<span class="c"># K-Fold 교차검증</span>
+scores = cross_val_score(model, X, y, cv=<span class="m">5</span>, scoring=<span class="s">'roc_auc'</span>)
+<span class="n">print</span>(<span class="s">f"CV: {scores.mean():.4f} ± {scores.std():.4f}"</span>)
+
+<span class="c"># Stratified K-Fold (불균형 데이터)</span>
+skf = StratifiedKFold(n_splits=<span class="m">5</span>, shuffle=<span class="k">True</span>, random_state=<span class="m">42</span>)
+scores = cross_val_score(model, X, y, cv=skf, scoring=<span class="s">'roc_auc'</span>)
+
+<span class="c"># GridSearchCV</span>
+param_grid = {
+    <span class="s">'n_estimators'</span>: [<span class="m">100</span>, <span class="m">200</span>, <span class="m">300</span>],
+    <span class="s">'max_depth'</span>: [<span class="k">None</span>, <span class="m">5</span>, <span class="m">10</span>],
+    <span class="s">'min_samples_split'</span>: [<span class="m">2</span>, <span class="m">5</span>]
+}
+gs = GridSearchCV(
+    RandomForestClassifier(random_state=<span class="m">42</span>),
+    param_grid, cv=<span class="m">5</span>, scoring=<span class="s">'roc_auc'</span>, n_jobs=-<span class="m">1</span>
+)
+gs.fit(X_train, y_train)
+<span class="n">print</span>(gs.best_params_)
+best = gs.best_estimator_
+
+<span class="c"># 변수 중요도</span>
+import pandas <span class="k">as</span> pd
+fi = pd.Series(best.feature_importances_, index=X.columns)
+<span class="n">print</span>(fi.sort_values(ascending=<span class="k">False</span>).head(<span class="m">10</span>))</pre></div>
+
+<h2>Pipeline</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · sklearn Pipeline</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre"><span class="k">from</span> <span class="i">sklearn.pipeline</span> <span class="k">import</span> Pipeline
+<span class="k">from</span> <span class="i">sklearn.compose</span> <span class="k">import</span> ColumnTransformer
+
+<span class="c"># 수치형/범주형 따로 전처리 후 합치기</span>
+num_features = [<span class="s">'age'</span>, <span class="s">'salary'</span>]
+cat_features = [<span class="s">'city'</span>, <span class="s">'dept'</span>]
+
+preprocessor = ColumnTransformer([
+    (<span class="s">'num'</span>, StandardScaler(), num_features),
+    (<span class="s">'cat'</span>, OneHotEncoder(handle_unknown=<span class="s">'ignore'</span>), cat_features)
+])
+
+pipe = Pipeline([
+    (<span class="s">'prep'</span>, preprocessor),
+    (<span class="s">'model'</span>, RandomForestClassifier(n_estimators=<span class="m">100</span>, random_state=<span class="m">42</span>))
+])
+
+pipe.fit(X_train, y_train)
+pred = pipe.predict(X_test)
+proba = pipe.predict_proba(X_test)[:,<span class="m">1</span>]</pre></div>
+</div>
+
+<!-- ═══════════════════════════════════ CHEAT -->
+<div id="section-cheat" class="section">
+<div class="ph"><span class="ph-badge b-yellow">치트시트</span><h1>📝 최종 치트시트</h1><p>시험 직전 훑어보는 핵심 코드 & 공식 총정리</p></div>
+
+<h2>⚡ 1유형 핵심 패턴</h2>
+<div class="cw"><div class="ch"><span class="lang">Python · 1유형 10선</span><button class="cpbtn" onclick="cp(this)">복사</button></div>
+<pre><span class="c"># 1. 조건 필터링 후 집계</span>
+df[df[<span class="s">'age'</span>] >= <span class="m">30</span>][<span class="s">'salary'</span>].mean()
+
+<span class="c"># 2. groupby + 정렬 + 상위 N</span>
+df.groupby(<span class="s">'dept'</span>)[<span class="s">'sales'</span>].sum().sort_values(ascending=<span class="k">False</span>).head(<span class="m">3</span>)
+
+<span class="c"># 3. 결측치 중앙값 채우기</span>
+df[<span class="s">'col'</span>] = df[<span class="s">'col'</span>].fillna(df[<span class="s">'col'</span>].median())
+
+<span class="c"># 4. 중복 제거 후 개수</span>
+df.drop_duplicates(subset=[<span class="s">'id'</span>]).shape[<span class="m">0</span>]
+
+<span class="c"># 5. 파생변수 (다중 조건)</span>
+df[<span class="s">'grade'</span>] = np.select([df[<span class="s">'s'</span>]>=<span class="m">90</span>,df[<span class="s">'s'</span>]>=<span class="m">80</span>],[<span class="s">'A'</span>,<span class="s">'B'</span>],default=<span class="s">'C'</span>)
+
+<span class="c"># 6. 날짜 차이</span>
+df[<span class="s">'days'</span>] = (pd.to_datetime(df[<span class="s">'end'</span>]) - pd.to_datetime(df[<span class="s">'start'</span>])).dt.days
+
+<span class="c"># 7. 그룹 내 비율</span>
+df[<span class="s">'ratio'</span>] = df[<span class="s">'v'</span>] / df.groupby(<span class="s">'g'</span>)[<span class="s">'v'</span>].transform(<span class="s">'sum'</span>) * <span class="m">100</span>
+
+<span class="c"># 8. 구간 분할</span>
+df[<span class="s">'ag'</span>] = pd.cut(df[<span class="s">'age'</span>], bins=[<span class="m">0</span>,<span class="m">20</span>,<span class="m">40</span>,<span class="m">60</span>], labels=[<span class="s">'Y'</span>,<span class="s">'M'</span>,<span class="s">'S'</span>])
+
+<span class="c"># 9. 이상치 IQR 제거</span>
+Q1,Q3=df[<span class="s">'v'</span>].quantile([<span class="m">.25</span>,<span class="m">.75</span>]); IQR=Q3-Q1
+df=df[(df[<span class="s">'v'</span>]>=Q1-<span class="m">1.5</span>*IQR)&(df[<span class="s">'v'</span>]<=Q3+<span class="m">1.5</span>*IQR)]
+
+<span class="c"># 10. pivot_table</span>
+df.pivot_table(values=<span class="s">'sales'</span>,index=<span class="s">'r'</span>,columns=<span class="s">'m'</span>,aggfunc=<span class="s">'sum'</span>,fill_value=<span class="m">0</span>)</pre></div>
+
+<h2>⚡ 3유형 검정 한줄 코드</h2>
+<div class="tw"><table><thead><tr><th>검정</th><th>한줄 코드</th><th>반환</th></tr></thead><tbody>
+<tr><td>단일t</td><td><code>stats.ttest_1samp(data, popmean=μ)</code></td><td>stat, p</td></tr>
+<tr><td>독립t</td><td><code>stats.ttest_ind(g1, g2, equal_var=True)</code></td><td>stat, p</td></tr>
+<tr><td>대응t</td><td><code>stats.ttest_rel(before, after)</code></td><td>stat, p</td></tr>
+<tr><td>카이제곱</td><td><code>stats.chi2_contingency(pd.crosstab(a,b))</code></td><td>χ², p, dof, exp</td></tr>
+<tr><td>ANOVA</td><td><code>stats.f_oneway(g1, g2, g3)</code></td><td>F, p</td></tr>
+<tr><td>피어슨</td><td><code>stats.pearsonr(x, y)</code></td><td>r, p</td></tr>
+<tr><td>스피어만</td><td><code>stats.spearmanr(x, y)</code></td><td>ρ, p</td></tr>
+<tr><td>Mann-Whitney</td><td><code>stats.mannwhitneyu(g1, g2)</code></td><td>stat, p</td></tr>
+<tr><td>Wilcoxon</td><td><code>stats.wilcoxon(a, b)</code></td><td>stat, p</td></tr>
+<tr><td>Kruskal</td><td><code>stats.kruskal(g1, g2, g3)</code></td><td>stat, p</td></tr>
+<tr><td>Levene</td><td><code>stats.levene(g1, g2)</code></td><td>stat, p</td></tr>
+<tr><td>Shapiro</td><td><code>stats.shapiro(data)</code></td><td>stat, p</td></tr>
+</tbody></table></div>
+
+<h2>⚡ 확률분포 계산 패턴</h2>
+<div class="tw"><table><thead><tr><th>상황</th><th>코드</th></tr></thead><tbody>
+<tr><td>P(X ≤ x) 구하기</td><td><code>stats.norm(μ,σ).cdf(x)</code></td></tr>
+<tr><td>P(X > x) 구하기</td><td><code>stats.norm(μ,σ).sf(x)</code></td></tr>
+<tr><td>상위 p% 임계값</td><td><code>stats.norm(μ,σ).ppf(1-p)</code></td></tr>
+<tr><td>95% 신뢰구간 임계값</td><td><code>stats.norm.ppf(0.975) → 1.96</code></td></tr>
+<tr><td>t분포 임계값 (n=30)</td><td><code>stats.t(df=29).ppf(0.975)</code></td></tr>
+<tr><td>이항분포 P(X=k)</td><td><code>stats.binom(n,p).pmf(k)</code></td></tr>
+<tr><td>포아송 P(X≤k)</td><td><code>stats.poisson(λ).cdf(k)</code></td></tr>
+</tbody></table></div>
+
+<h2>⚡ α·β·p-value 요약</h2>
+<div class="tw"><table><thead><tr><th>개념</th><th>정의</th><th>보통 값</th></tr></thead><tbody>
+<tr><td><strong>α (유의수준)</strong></td><td>H₀이 참인데 기각할 최대 확률 (1종 오류)</td><td>0.05</td></tr>
+<tr><td><strong>β (2종 오류)</strong></td><td>H₀이 거짓인데 채택할 확률</td><td>0.20</td></tr>
+<tr><td><strong>검정력 (1-β)</strong></td><td>H₀ 거짓 시 올바르게 기각할 확률</td><td>0.80</td></tr>
+<tr><td><strong>p-value</strong></td><td>H₀ 가정 시 현재 통계량 이상이 나올 확률</td><td>계산값</td></tr>
+<tr><td><strong>p &lt; α</strong></td><td>H₀ 기각 → 통계적으로 유의미</td><td>-</td></tr>
+<tr><td><strong>p ≥ α</strong></td><td>H₀ 채택 → 유의미한 차이 없음</td><td>-</td></tr>
+</tbody></table></div>
+
+<div class="box box-tip"><div class="box-title">✅ 시험장 최종 체크리스트</div>
+<p>☑ 데이터 로드 후 <strong>shape, dtypes, isnull().sum()</strong> 확인</p>
+<p>☑ fillna/dropna 후 <strong>재할당</strong> 필수 (또는 inplace=True)</p>
+<p>☑ groupby 후 <strong>reset_index()</strong> 호출</p>
+<p>☑ train 통계값으로 test 결측치 채우기 (<strong>데이터 누수 방지</strong>)</p>
+<p>☑ LabelEncoder: train fit → test <strong>transform만</strong></p>
+<p>☑ AUC 채점: <strong>predict_proba()[:,1]</strong> (predict 아님)</p>
+<p>☑ 검정 전 <strong>dropna()</strong> 반드시</p>
+<p>☑ p-value &lt; 0.05 → H₀ <strong>기각</strong></p>
+<p>☑ 독립표본 t검정 전 <strong>Levene 검정</strong>으로 등분산 확인</p>
+<p>☑ statsmodels OLS/Logit: <strong>sm.add_constant(X)</strong> 필수</p>
+<p>☑ CSV 제출 전 <strong>head(), shape</strong> 확인</p>
+<p>☑ 소수점: <strong>round(val, 4)</strong> 또는 <code>f"{val:.4f}"</code></p>
+</div>
+</div>
+
+<!-- END SECTIONS -->
+</main>
+</div>
+
+<script>
+function showSec(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+}
+function showIT(btn, id) {
+  const wrap = btn.closest('.section');
+  wrap.querySelectorAll('.itab').forEach(t => t.classList.remove('active'));
+  wrap.querySelectorAll('.icontent').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+function cp(btn) {
+  const pre = btn.closest('.cw').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    const o = btn.textContent;
+    btn.textContent = '✓ 복사됨';
+    setTimeout(() => btn.textContent = o, 1800);
+  });
+}
+</script>
+</body>
+</html>
