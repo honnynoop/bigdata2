@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이원분산분석 수치 계산 과정</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$']], displayMath: [['$$','$$']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
+
+<style>
+:root{
+  --bg:#ffffff; --ink:#1a1d24; --ink-soft:#4a4f5a;
+  --line:#e7e3da; --line-strong:#d6d1c6; --paper:#fbfaf7;
+  --accent:#7c1f2e; --accent-soft:#f3e8ea;
+  --navy:#1f3a5f; --navy-soft:#eaf0f7; --gold:#a8852c;
+  --code-bg:#f7f5f0; --ok:#2f6b46; --ok-soft:#e6f1ea;
+  --teal:#1d6b6b; --teal-soft:#e3f0ef;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:'Pretendard',system-ui,sans-serif;font-size:16px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;}
+
+.wrap{display:grid;grid-template-columns:268px 1fr;max-width:1180px;margin:0 auto;}
+
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+  padding:36px 22px 40px;border-right:1px solid var(--line);background:var(--paper);}
+.toc .brand{font-family:'Spectral',serif;font-weight:700;font-size:1.15rem;
+  letter-spacing:-.01em;margin-bottom:4px;}
+.toc .brand-sub{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--accent);font-weight:600;margin-bottom:26px;}
+.toc nav a{display:block;text-decoration:none;color:var(--ink-soft);font-size:.88rem;
+  padding:6px 12px;border-radius:7px;border-left:2px solid transparent;transition:all .18s;}
+.toc nav a:hover{background:#fff;color:var(--accent);}
+.toc nav a.active{color:var(--accent);background:#fff;border-left:2px solid var(--accent);font-weight:600;}
+.toc nav a .num{display:inline-block;width:22px;font-family:'JetBrains Mono',monospace;
+  font-size:.76rem;color:var(--gold);font-weight:500;}
+
+main{padding:56px 60px 120px;min-width:0;}
+header.page-head{border-bottom:2px solid var(--ink);padding-bottom:28px;margin-bottom:48px;}
+.eyebrow{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;margin-bottom:14px;}
+header.page-head h1{font-family:'Spectral',serif;font-weight:700;font-size:2.4rem;
+  line-height:1.15;margin:0 0 10px;letter-spacing:-.02em;}
+header.page-head .sub{color:var(--ink-soft);font-size:1.02rem;margin:0;}
+.result-banner{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;}
+.chip{font-family:'JetBrains Mono',monospace;font-size:.84rem;padding:8px 15px;
+  border-radius:30px;border:1px solid var(--line-strong);background:#fff;}
+.chip b{color:var(--accent);} .chip.navy b{color:var(--navy);} .chip.teal b{color:var(--teal);}
+
+section{margin-bottom:52px;scroll-margin-top:24px;}
+.step-tag{display:inline-flex;align-items:center;gap:10px;margin-bottom:8px;}
+.step-tag .n{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:700;
+  color:#fff;background:var(--accent);padding:3px 10px;border-radius:5px;letter-spacing:.05em;}
+h2{font-family:'Spectral',serif;font-weight:600;font-size:1.55rem;margin:4px 0 18px;letter-spacing:-.01em;}
+h3{font-size:1.02rem;font-weight:700;margin:24px 0 10px;color:var(--navy);}
+p{margin:12px 0;} .note{color:var(--ink-soft);font-size:.94rem;}
+
+.math-card{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--navy);
+  border-radius:10px;padding:6px 24px;margin:18px 0;overflow-x:auto;}
+
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.92rem;}
+th,td{border:1px solid var(--line-strong);padding:10px 13px;text-align:center;}
+th{background:var(--ink);color:#fff;font-weight:600;font-size:.84rem;}
+tbody tr:nth-child(even){background:var(--paper);}
+td.lab{text-align:left;font-weight:600;}
+.mono{font-family:'JetBrains Mono',monospace;}
+tr.total-row{background:var(--navy-soft)!important;font-weight:700;}
+tr.total-row td{border-top:2px solid var(--navy);}
+.f-cell{background:var(--accent-soft)!important;color:var(--accent);font-weight:700;font-family:'JetBrains Mono',monospace;}
+.sig{color:var(--ok);font-weight:700;} .nsig{color:var(--accent);font-weight:700;}
+
+.callout{border-radius:10px;padding:15px 20px;margin:20px 0;font-size:.94rem;}
+.callout.tip{background:var(--navy-soft);border:1px solid #cfdcec;}
+.callout.warn{background:#fdf3e7;border:1px solid #f0d9b5;}
+.callout.concl{background:var(--ok-soft);border:1px solid #bfe0cd;}
+.callout.key{background:var(--teal-soft);border:1px solid #b9dad8;}
+.callout .ct{font-weight:700;display:block;margin-bottom:4px;}
+.callout.tip .ct{color:var(--navy);} .callout.warn .ct{color:var(--gold);}
+.callout.concl .ct{color:var(--ok);} .callout.key .ct{color:var(--teal);}
+
+code{font-family:'JetBrains Mono',monospace;background:var(--code-bg);padding:2px 6px;
+  border-radius:4px;font-size:.88em;color:var(--accent);}
+
+.plot-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:24px;margin:22px 0;text-align:center;}
+.plot-card svg{max-width:100%;height:auto;}
+.legend-row{display:flex;gap:24px;justify-content:center;margin-top:8px;font-size:.86rem;}
+.legend-row span{display:inline-flex;align-items:center;gap:7px;}
+.dot{width:22px;height:3px;border-radius:2px;display:inline-block;}
+
+.summary-flow{background:var(--ink);color:#fff;border-radius:12px;padding:24px 28px;
+  font-family:'JetBrains Mono',monospace;font-size:.9rem;line-height:2;text-align:center;}
+.summary-flow .arrow{color:var(--gold);margin:0 6px;} .summary-flow b{color:#f2c14e;}
+
+footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--line);
+  font-size:.84rem;color:var(--ink-soft);}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;}
+  .toc{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line);}
+  .toc nav{display:flex;flex-wrap:wrap;gap:4px;} .toc nav a{border-left:none;}
+  main{padding:36px 22px 80px;} header.page-head h1{font-size:1.8rem;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <aside class="toc">
+    <div class="brand">이원분산분석</div>
+    <div class="brand-sub">Two-way ANOVA</div>
+    <nav id="toc-nav">
+      <a href="#s0"><span class="num">00</span>실험 설계 &amp; 가설</a>
+      <a href="#s1"><span class="num">01</span>데이터 &amp; 평균</a>
+      <a href="#s2"><span class="num">02</span>총제곱합 SST</a>
+      <a href="#s3"><span class="num">03</span>주효과 A — SSA</a>
+      <a href="#s4"><span class="num">04</span>주효과 B — SSB</a>
+      <a href="#s5"><span class="num">05</span>교호작용 SSAB</a>
+      <a href="#s6"><span class="num">06</span>오차 SSE &amp; 검증</a>
+      <a href="#s7"><span class="num">07</span>자유도 df</a>
+      <a href="#s8"><span class="num">08</span>평균제곱 MS</a>
+      <a href="#s9"><span class="num">09</span>F 통계량 3종</a>
+      <a href="#s10"><span class="num">10</span>ANOVA 표</a>
+      <a href="#s11"><span class="num">11</span>교호작용 그래프</a>
+      <a href="#s12"><span class="num">12</span>의사결정</a>
+      <a href="#s13"><span class="num">13</span>요약 흐름</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="page-head">
+      <div class="eyebrow">통계 분석 · 요인설계 실험</div>
+      <h1>이원분산분석 수치 계산 과정</h1>
+      <p class="sub">두 요인(비료 × 물주기)이 작물 수확량에 미치는 효과와 교호작용을 손으로 분해</p>
+      <div class="result-banner">
+        <span class="chip">F<sub>A</sub> = <b>152.0</b></span>
+        <span class="chip navy">F<sub>B</sub> = <b>98.0</b></span>
+        <span class="chip teal">F<sub>A×B</sub> = <b>14.0</b></span>
+      </div>
+    </header>
+
+    <!-- S0 -->
+    <section id="s0">
+      <div class="step-tag"><span class="n">STEP 00</span></div>
+      <h2>실험 설계 &amp; 가설</h2>
+      <p>이원분산분석은 <b>두 개의 범주형 요인</b>이 종속변수에 미치는 <b>주효과(main effect)</b> 두 개와, 두 요인이 함께 작용해 생기는 <b>교호작용(interaction)</b>을 동시에 검정합니다.</p>
+      <table>
+        <thead><tr><th>구분</th><th>요인 / 수준</th></tr></thead>
+        <tbody>
+          <tr><td class="lab">요인 A — 비료(fert)</td><td>A1 무비료 · A2 일반 · A3 고급 (3수준, $a=3$)</td></tr>
+          <tr><td class="lab">요인 B — 물주기(water)</td><td>B1 적게 · B2 많이 (2수준, $b=2$)</td></tr>
+          <tr><td class="lab">반복(replication)</td><td>각 조합 셀당 $r=3$회</td></tr>
+          <tr><td class="lab">종속변수</td><td>작물 수확량 (yield)</td></tr>
+          <tr><td class="lab">총 관측치</td><td>$N = a \times b \times r = 3 \times 2 \times 3 = 18$</td></tr>
+        </tbody>
+      </table>
+      <h3>세 가지 가설</h3>
+      <div class="math-card">
+        $$
+        \begin{aligned}
+        &H_0^{(A)}:\ \alpha_1=\alpha_2=\alpha_3=0 \quad (\text{비료 주효과 없음})\\
+        &H_0^{(B)}:\ \beta_1=\beta_2=0 \quad (\text{물주기 주효과 없음})\\
+        &H_0^{(AB)}:\ (\alpha\beta)_{ij}=0 \ \forall i,j \quad (\text{교호작용 없음})
+        \end{aligned}
+        $$
+      </div>
+    </section>
+
+    <!-- S1 -->
+    <section id="s1">
+      <div class="step-tag"><span class="n">STEP 01</span></div>
+      <h2>데이터 &amp; 각종 평균</h2>
+      <h3>원자료 (셀 = 요인 조합)</h3>
+      <table>
+        <thead><tr><th>비료 \ 물주기</th><th>B1 (적게)</th><th>B2 (많이)</th><th>A 행평균</th></tr></thead>
+        <tbody>
+          <tr><td class="lab">A1 (무비료)</td><td class="mono">18, 20, 19</td><td class="mono">21, 22, 20</td><td class="mono">20.0</td></tr>
+          <tr><td class="lab">A2 (일반)</td><td class="mono">23, 25, 24</td><td class="mono">28, 27, 29</td><td class="mono">26.0</td></tr>
+          <tr><td class="lab">A3 (고급)</td><td class="mono">26, 27, 25</td><td class="mono">33, 34, 35</td><td class="mono">30.0</td></tr>
+          <tr class="total-row"><td class="lab">B 열평균</td><td class="mono">23.000</td><td class="mono">27.667</td><td class="mono">25.333</td></tr>
+        </tbody>
+      </table>
+      <h3>셀 평균 $\bar{x}_{ij}$</h3>
+      <table>
+        <thead><tr><th></th><th>B1</th><th>B2</th></tr></thead>
+        <tbody>
+          <tr><td class="lab">A1</td><td class="mono">19.0</td><td class="mono">21.0</td></tr>
+          <tr><td class="lab">A2</td><td class="mono">24.0</td><td class="mono">28.0</td></tr>
+          <tr><td class="lab">A3</td><td class="mono">26.0</td><td class="mono">34.0</td></tr>
+        </tbody>
+      </table>
+      <div class="math-card">$$ \text{전체 평균(grand mean)}\quad \bar{x} = 25.3333 $$</div>
+    </section>
+
+    <!-- S2 -->
+    <section id="s2">
+      <div class="step-tag"><span class="n">STEP 02</span></div>
+      <h2>총제곱합 SST</h2>
+      <p>모든 관측치(18개)와 전체 평균의 편차제곱합입니다.</p>
+      <div class="math-card">
+        $$ SST = \sum_{i,j,k}(x_{ijk}-\bar{x})^2 = 442.0 $$
+      </div>
+      <p class="note">이 총변동을 이제 네 조각 — 주효과 A, 주효과 B, 교호작용 A×B, 오차 — 으로 분해합니다.</p>
+    </section>
+
+    <!-- S3 -->
+    <section id="s3">
+      <div class="step-tag"><span class="n">STEP 03</span></div>
+      <h2>주효과 A 제곱합 SSA <span class="note">(비료)</span></h2>
+      <p>요인 A의 각 수준 평균($\bar{x}_{i\cdot}$)과 전체 평균의 차이를, 해당 수준의 관측 수 $b\,r = 2\times3 = 6$ 으로 가중합니다.</p>
+      <div class="math-card">
+        $$ SSA = b\,r\sum_{i=1}^{a}(\bar{x}_{i\cdot}-\bar{x})^2 $$
+      </div>
+      <table>
+        <thead><tr><th>수준</th><th>$\bar{x}_{i\cdot}$</th><th>$\bar{x}_{i\cdot}-\bar{x}$</th><th>$6\,(\cdot)^2$</th></tr></thead>
+        <tbody>
+          <tr><td class="lab">A1</td><td class="mono">20.0</td><td class="mono">−5.333</td><td class="mono">170.667</td></tr>
+          <tr><td class="lab">A2</td><td class="mono">26.0</td><td class="mono">+0.667</td><td class="mono">2.667</td></tr>
+          <tr><td class="lab">A3</td><td class="mono">30.0</td><td class="mono">+4.667</td><td class="mono">130.667</td></tr>
+          <tr class="total-row"><td class="lab">SSA</td><td>—</td><td>—</td><td class="mono">304.000</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- S4 -->
+    <section id="s4">
+      <div class="step-tag"><span class="n">STEP 04</span></div>
+      <h2>주효과 B 제곱합 SSB <span class="note">(물주기)</span></h2>
+      <p>요인 B의 각 수준 평균과 전체 평균의 차이를, 관측 수 $a\,r = 3\times3 = 9$ 로 가중합니다.</p>
+      <div class="math-card">
+        $$ SSB = a\,r\sum_{j=1}^{b}(\bar{x}_{\cdot j}-\bar{x})^2 $$
+      </div>
+      <table>
+        <thead><tr><th>수준</th><th>$\bar{x}_{\cdot j}$</th><th>$\bar{x}_{\cdot j}-\bar{x}$</th><th>$9\,(\cdot)^2$</th></tr></thead>
+        <tbody>
+          <tr><td class="lab">B1</td><td class="mono">23.000</td><td class="mono">−2.333</td><td class="mono">49.000</td></tr>
+          <tr><td class="lab">B2</td><td class="mono">27.667</td><td class="mono">+2.333</td><td class="mono">49.000</td></tr>
+          <tr class="total-row"><td class="lab">SSB</td><td>—</td><td>—</td><td class="mono">98.000</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- S5 -->
+    <section id="s5">
+      <div class="step-tag"><span class="n">STEP 05</span></div>
+      <h2>교호작용 제곱합 SSAB</h2>
+      <p>먼저 <b>셀 간 제곱합</b>(셀 평균이 전체 평균에서 벗어난 정도)을 구한 뒤, 거기서 주효과 두 개를 빼서 남는 부분이 교호작용입니다.</p>
+      <div class="math-card">
+        $$ SS_{cells} = r\sum_{i,j}(\bar{x}_{ij}-\bar{x})^2 = 430.0 $$
+      </div>
+      <div class="math-card">
+        $$ SSAB = SS_{cells} - SSA - SSB = 430.0 - 304.0 - 98.0 = 28.0 $$
+      </div>
+      <div class="callout key"><span class="ct">개념</span> 교호작용은 "두 요인의 효과가 단순히 더해지지 않고, 한 요인의 효과가 다른 요인의 수준에 따라 달라지는" 부분입니다. 예: 고급 비료(A3)의 효과가 물을 많이 줄 때(B2) 유독 크게 나타나는 현상.</div>
+    </section>
+
+    <!-- S6 -->
+    <section id="s6">
+      <div class="step-tag"><span class="n">STEP 06</span></div>
+      <h2>오차 제곱합 SSE &amp; 분해 검증</h2>
+      <p>각 데이터에서 <b>자기 셀의 평균</b>을 뺀 순수 잔차의 제곱합입니다.</p>
+      <div class="math-card">
+        $$ SSE = \sum_{i,j,k}(x_{ijk}-\bar{x}_{ij})^2 = SST - SS_{cells} = 442 - 430 = 12.0 $$
+      </div>
+      <h3>분해 항등식 검증</h3>
+      <div class="math-card">
+        $$ \underbrace{442.0}_{SST} = \underbrace{304.0}_{SSA} + \underbrace{98.0}_{SSB} + \underbrace{28.0}_{SSAB} + \underbrace{12.0}_{SSE}\quad\checkmark $$
+      </div>
+    </section>
+
+    <!-- S7 -->
+    <section id="s7">
+      <div class="step-tag"><span class="n">STEP 07</span></div>
+      <h2>자유도 (Degrees of Freedom)</h2>
+      <div class="math-card">
+        $$
+        \begin{aligned}
+        df_A &= a-1 = 2, & df_B &= b-1 = 1,\\
+        df_{AB} &= (a-1)(b-1) = 2, & df_E &= ab(r-1) = 12,\\
+        df_T &= N-1 = 17. &&
+        \end{aligned}
+        $$
+      </div>
+      <p class="note">검증: $2 + 1 + 2 + 12 = 17 = df_T$ ✓</p>
+    </section>
+
+    <!-- S8 -->
+    <section id="s8">
+      <div class="step-tag"><span class="n">STEP 08</span></div>
+      <h2>평균제곱 (Mean Square)</h2>
+      <div class="math-card">
+        $$
+        \begin{aligned}
+        MSA &= \tfrac{SSA}{df_A} = \tfrac{304}{2} = 152.0, &
+        MSB &= \tfrac{SSB}{df_B} = \tfrac{98}{1} = 98.0,\\[4pt]
+        MSAB &= \tfrac{SSAB}{df_{AB}} = \tfrac{28}{2} = 14.0, &
+        MSE &= \tfrac{SSE}{df_E} = \tfrac{12}{12} = 1.0.
+        \end{aligned}
+        $$
+      </div>
+    </section>
+
+    <!-- S9 -->
+    <section id="s9">
+      <div class="step-tag"><span class="n">STEP 09</span></div>
+      <h2>F 통계량 3종</h2>
+      <p>각 효과의 평균제곱을 <b>공통 오차 MSE</b>로 나눕니다. (반복이 있는 모형은 세 효과 모두 분모가 MSE)</p>
+      <div class="math-card">
+        $$
+        F_A = \frac{MSA}{MSE} = \frac{152}{1} = 152.0,\qquad
+        F_B = \frac{MSB}{MSE} = \frac{98}{1} = 98.0,\qquad
+        F_{AB} = \frac{MSAB}{MSE} = \frac{14}{1} = 14.0
+        $$
+      </div>
+    </section>
+
+    <!-- S10 -->
+    <section id="s10">
+      <div class="step-tag"><span class="n">STEP 10</span></div>
+      <h2>이원분산분석 요약표</h2>
+      <table>
+        <thead>
+          <tr><th>변동 요인</th><th>SS</th><th>df</th><th>MS</th><th>F</th><th>p-value</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="lab">요인 A (비료)</td><td class="mono">304.0</td><td class="mono">2</td><td class="mono">152.0</td><td class="f-cell">152.0</td><td class="mono sig">2.9×10⁻⁹</td></tr>
+          <tr><td class="lab">요인 B (물주기)</td><td class="mono">98.0</td><td class="mono">1</td><td class="mono">98.0</td><td class="f-cell">98.0</td><td class="mono sig">4.0×10⁻⁷</td></tr>
+          <tr><td class="lab">교호작용 A×B</td><td class="mono">28.0</td><td class="mono">2</td><td class="mono">14.0</td><td class="f-cell">14.0</td><td class="mono sig">7.3×10⁻⁴</td></tr>
+          <tr><td class="lab">오차 (Residual)</td><td class="mono">12.0</td><td class="mono">12</td><td class="mono">1.0</td><td>—</td><td>—</td></tr>
+          <tr class="total-row"><td class="lab">합계 (Total)</td><td class="mono">442.0</td><td class="mono">17</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <p class="note">임계값: $F_{0.05}(2,12)=3.885$, $F_{0.05}(1,12)=4.747$. 세 F값 모두 임계값을 크게 초과합니다.</p>
+    </section>
+
+    <!-- S11 -->
+    <section id="s11">
+      <div class="step-tag"><span class="n">STEP 11</span></div>
+      <h2>교호작용 그래프 (Interaction Plot)</h2>
+      <p>셀 평균을 선으로 이어 그립니다. 두 선이 <b>평행하면 교호작용 없음</b>, <b>벌어지거나 교차하면 교호작용 있음</b>입니다.</p>
+      <div class="plot-card">
+        <svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
+          <!-- axes -->
+          <line x1="80" y1="40" x2="80" y2="300" stroke="#8a8578" stroke-width="1.5"/>
+          <line x1="80" y1="300" x2="520" y2="300" stroke="#8a8578" stroke-width="1.5"/>
+          <!-- y gridlines/labels (16..36) -->
+          <g fill="#8a8578" font-size="11" text-anchor="end">
+            <line x1="80" y1="261" x2="520" y2="261" stroke="#ece8df" stroke-width="1"/>
+            <text x="72" y="265">19</text>
+            <line x1="80" y1="196" x2="520" y2="196" stroke="#ece8df" stroke-width="1"/>
+            <text x="72" y="200">24</text>
+            <line x1="80" y1="170" x2="520" y2="170" stroke="#ece8df" stroke-width="1"/>
+            <text x="72" y="174">26</text>
+            <line x1="80" y1="144" x2="520" y2="144" stroke="#ece8df" stroke-width="1"/>
+            <text x="72" y="148">28</text>
+            <line x1="80" y1="66" x2="520" y2="66" stroke="#ece8df" stroke-width="1"/>
+            <text x="72" y="70">34</text>
+          </g>
+          <!-- x labels -->
+          <g fill="#1a1d24" font-size="13" text-anchor="middle" font-weight="700">
+            <text x="140" y="322">A1 (무비료)</text>
+            <text x="300" y="322">A2 (일반)</text>
+            <text x="460" y="322">A3 (고급)</text>
+          </g>
+          <!-- B1 line: 19,24,26 -->
+          <polyline points="140,261 300,196 460,170" fill="none" stroke="#1f3a5f" stroke-width="3"/>
+          <g fill="#1f3a5f">
+            <circle cx="140" cy="261" r="5"/><circle cx="300" cy="196" r="5"/><circle cx="460" cy="170" r="5"/>
+          </g>
+          <!-- B2 line: 21,28,34 -->
+          <polyline points="140,235 300,144 460,66" fill="none" stroke="#7c1f2e" stroke-width="3"/>
+          <g fill="#7c1f2e">
+            <circle cx="140" cy="235" r="5"/><circle cx="300" cy="144" r="5"/><circle cx="460" cy="66" r="5"/>
+          </g>
+          <text x="300" y="22" text-anchor="middle" font-size="12" fill="#4a4f5a">셀 평균 (yield)</text>
+        </svg>
+        <div class="legend-row">
+          <span><span class="dot" style="background:#1f3a5f"></span>B1 (물 적게)</span>
+          <span><span class="dot" style="background:#7c1f2e"></span>B2 (물 많이)</span>
+        </div>
+      </div>
+      <div class="callout key"><span class="ct">해석</span> 두 선의 간격이 A1(2)→A2(4)→A3(8)로 점점 벌어집니다. 즉 <b>물을 많이 줄 때(B2)의 추가 효과가 고급 비료(A3)에서 가장 크게 나타납니다.</b> 이 비평행성이 바로 유의한 교호작용($p=0.00073$)의 시각적 증거입니다.</div>
+    </section>
+
+    <!-- S12 -->
+    <section id="s12">
+      <div class="step-tag"><span class="n">STEP 12</span></div>
+      <h2>의사결정</h2>
+      <table>
+        <thead><tr><th>효과</th><th>F</th><th>임계값</th><th>p</th><th>판정 (α=0.05)</th></tr></thead>
+        <tbody>
+          <tr><td class="lab">A 비료</td><td class="mono">152.0</td><td class="mono">3.885</td><td class="mono">2.9e-9</td><td class="sig">H₀ 기각 · 유의</td></tr>
+          <tr><td class="lab">B 물주기</td><td class="mono">98.0</td><td class="mono">4.747</td><td class="mono">4.0e-7</td><td class="sig">H₀ 기각 · 유의</td></tr>
+          <tr><td class="lab">A×B 교호작용</td><td class="mono">14.0</td><td class="mono">3.885</td><td class="mono">7.3e-4</td><td class="sig">H₀ 기각 · 유의</td></tr>
+        </tbody>
+      </table>
+      <div class="callout concl"><span class="ct">종합 결론</span> 비료와 물주기 모두 수확량에 유의한 <b>주효과</b>를 가지며, 두 요인 사이에 유의한 <b>교호작용</b>도 존재한다. 따라서 "비료 효과"를 단독으로 말하기보다 <b>물주기 수준별로 나누어 해석</b>해야 한다(단순주효과 분석, simple main effects).</div>
+      <div class="callout warn"><span class="ct">주의</span> <b>교호작용이 유의하면 주효과 해석에 신중해야 합니다.</b> 주효과가 유의해도, 그 효과가 다른 요인 수준에 따라 크게 달라지므로 평균만으로 일반화하면 오해를 부를 수 있습니다. 정규성·등분산성 가정 점검도 선행되어야 합니다.</div>
+    </section>
+
+    <!-- S13 -->
+    <section id="s13">
+      <div class="step-tag"><span class="n">STEP 13</span></div>
+      <h2>요약 흐름</h2>
+      <div class="summary-flow">
+        각종 평균 <span class="arrow">→</span> <b>SST</b> <span class="arrow">→</span> SSA · SSB · <b>SSAB</b> · SSE 분해 <span class="arrow">→</span> df <span class="arrow">→</span> MS=SS/df <span class="arrow">→</span> <b>F = MS효과 / MSE</b> (3개) <span class="arrow">→</span> 교호작용 우선 판정
+      </div>
+    </section>
+
+    <footer>
+      이원분산분석(Two-way ANOVA) 수치 계산 학습 자료 · 모든 값은 Python(statsmodels anova_lm, Type II)으로 검증됨.
+    </footer>
+  </main>
+</div>
+
+<script>
+const links=document.querySelectorAll('#toc-nav a');
+const sections=[...links].map(a=>document.querySelector(a.getAttribute('href')));
+const obs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){
+  const id=e.target.id;links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+id));}});},
+  {rootMargin:'-20% 0px -70% 0px'});
+sections.forEach(s=>s&&obs.observe(s));
+</script>
+</body>
+</html>

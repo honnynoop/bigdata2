@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>scipy × statsmodels 완전정복</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  --bg:#f8f9fb; --white:#ffffff;
+  --border:#e2e6ef; --border2:#cbd2e0;
+  --dark:#0f172a; --dark2:#1e293b; --dark3:#334155;
+  --gray:#64748b;  --gray2:#94a3b8;
+  --sp:#1565c0;     /* scipy blue */
+  --sp-light:#eef4fc; --sp-mid:#bbd5f2; --sp-dark:#0d47a1;
+  --sm:#0f766e;     /* statsmodels teal */
+  --sm-light:#effbf8; --sm-mid:#a7e8dc; --sm-dark:#0a5c55;
+}
+body{background:var(--bg);color:var(--dark);
+     font-family:'Noto Sans KR',sans-serif;font-size:14px;line-height:1.7}
+
+/* HEADER */
+.site-header{position:sticky;top:0;z-index:200;
+  background:var(--white);border-bottom:2px solid var(--border);
+  box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.header-inner{max-width:1380px;margin:0 auto;display:flex;
+  align-items:center;justify-content:space-between;
+  padding:0 28px;height:56px;gap:16px}
+.logo{display:flex;align-items:center;gap:8px;
+  font-weight:900;font-size:17px;white-space:nowrap}
+.logo-sp{color:var(--sp)}
+.logo-sep{color:var(--gray2);font-weight:300;margin:0 2px}
+.logo-sm{color:var(--sm)}
+.toc-nav{display:flex;gap:4px;flex-wrap:wrap;overflow:hidden;max-height:36px}
+.toc-btn{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:600;
+  border:1px solid var(--border2);background:var(--white);color:var(--gray);
+  cursor:pointer;text-decoration:none;transition:all .15s;white-space:nowrap}
+.toc-btn:hover{background:var(--sp);color:#fff;border-color:var(--sp)}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--sp-dark) 0%,#1565c0 45%,var(--sm) 100%);
+  padding:52px 28px 44px;text-align:center}
+.hero h1{font-size:clamp(26px,4vw,50px);font-weight:900;
+  letter-spacing:-1.5px;color:#fff;margin-bottom:12px}
+.hero h1 em{color:#93c5fd;font-style:normal}
+.hero-sub{font-size:15px;color:#dbeafe;max-width:680px;margin:0 auto 24px}
+.hero-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.chip{padding:5px 16px;border-radius:8px;font-size:12px;font-weight:700;
+  border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff}
+
+/* LAYOUT */
+.main{max-width:1380px;margin:0 auto;display:grid;
+  grid-template-columns:240px 1fr;gap:32px;
+  padding:32px 28px 80px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:1fr;padding:20px 16px}.sidebar{display:none}
+
+/* SIDEBAR */
+.sidebar{position:sticky;top:72px;background:var(--white);
+  border:1px solid var(--border);border-radius:12px;padding:18px 0;
+  max-height:calc(100vh - 90px);overflow-y:auto}
+.sidebar-title{font-size:10px;font-weight:800;color:var(--gray2);
+  letter-spacing:1.2px;text-transform:uppercase;
+  padding:0 18px 10px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.sb-link{display:block;padding:6px 18px;font-size:11px;color:var(--dark3);
+  text-decoration:none;border-left:2px solid transparent;
+  font-family:'Fira Code',monospace;transition:all .15s}
+.sb-link:hover{color:var(--sp);border-left-color:var(--sp);background:var(--sp-light)}
+.sb-link.active{color:var(--sp);border-left-color:var(--sp);
+  font-weight:700;background:var(--sp-light)}
+
+/* SECTION */
+.section{background:var(--white);border:1px solid var(--border);
+  border-radius:14px;margin-bottom:24px;overflow:hidden}
+.section-head{display:flex;align-items:center;gap:14px;
+  padding:16px 24px;border-bottom:1px solid var(--border);background:var(--bg)}
+.sec-num{width:36px;height:36px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;flex-shrink:0}
+.sec-info{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.sec-name{font-size:15px;font-weight:800;font-family:'Fira Code',monospace}
+.sec-badge{font-size:10px;font-weight:700;letter-spacing:.5px;
+  text-transform:uppercase;padding:2px 10px;
+  border-radius:12px;border:1px solid}
+.cat-sp .sec-num{background:var(--sp-light);color:var(--sp)}
+.cat-sp .sec-badge{background:var(--sp-light);color:var(--sp);border-color:var(--sp-mid)}
+.cat-sm .sec-num{background:var(--sm-light);color:var(--sm)}
+.cat-sm .sec-badge{background:var(--sm-light);color:var(--sm);border-color:var(--sm-mid)}
+
+/* TABS */
+/* 순수 CSS 탭 (라디오 :checked 기반, JS 불필요) */
+.tab-radio{position:absolute;width:1px;height:1px;opacity:0;
+  pointer-events:none;clip:rect(0 0 0 0)}
+.tab-bar{display:flex;gap:4px;padding:12px 16px 0;
+  border-bottom:1px solid var(--border);background:var(--white)}
+.tab-btn{padding:7px 16px;border-radius:8px 8px 0 0;
+  font-size:12px;font-weight:600;border:1px solid transparent;
+  background:none;color:var(--gray);cursor:pointer;transition:all .15s;
+  user-select:none;display:inline-block;line-height:1.4}
+.tab-btn:hover{color:var(--dark);background:var(--bg)}
+.tab-content{padding:20px 24px}
+.tab-pane{display:none}
+/* 체크된 라디오 -> 같은 순번 탭/패널 활성화 */
+.tab-radio:nth-of-type(1):checked ~ .tab-content > .tab-pane:nth-of-type(1),
+.tab-radio:nth-of-type(2):checked ~ .tab-content > .tab-pane:nth-of-type(2),
+.tab-radio:nth-of-type(3):checked ~ .tab-content > .tab-pane:nth-of-type(3){display:block}
+.tab-radio:nth-of-type(1):checked ~ .tab-bar > .tab-btn:nth-of-type(1),
+.tab-radio:nth-of-type(2):checked ~ .tab-bar > .tab-btn:nth-of-type(2),
+.tab-radio:nth-of-type(3):checked ~ .tab-bar > .tab-btn:nth-of-type(3){
+  background:var(--white);border-color:var(--border);
+  border-bottom-color:var(--white);color:var(--sp);margin-bottom:-1px}
+.cat-sm .tab-radio:nth-of-type(1):checked ~ .tab-bar > .tab-btn:nth-of-type(1),
+.cat-sm .tab-radio:nth-of-type(2):checked ~ .tab-bar > .tab-btn:nth-of-type(2),
+.cat-sm .tab-radio:nth-of-type(3):checked ~ .tab-bar > .tab-btn:nth-of-type(3){color:var(--sm)}
+
+/* OVERVIEW */
+.ds-desc{color:var(--gray);margin-bottom:14px;font-size:13px}
+.meta-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.meta-chip{padding:3px 12px;border-radius:12px;font-size:11px;font-weight:600;
+  background:var(--bg);border:1px solid var(--border2);color:var(--dark3)}
+.meta-chip.cat-sp{background:var(--sp-light);color:var(--sp);border-color:var(--sp-mid)}
+.meta-chip.cat-sm{background:var(--sm-light);color:var(--sm);border-color:var(--sm-mid)}
+
+/* COLUMN TABLE */
+.col-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.col-table th{background:var(--bg);padding:8px 12px;text-align:left;
+  border:1px solid var(--border);font-size:11px;font-weight:700;
+  color:var(--gray);text-transform:uppercase;letter-spacing:.5px}
+.col-table td{padding:7px 12px;border:1px solid var(--border);color:var(--dark2)}
+.col-table td code{font-family:'Fira Code',monospace;font-size:12px;
+  background:var(--sp-light);color:var(--sp-dark);
+  padding:1px 5px;border-radius:4px}
+.cat-sm .col-table td code{background:var(--sm-light);color:var(--sm-dark)}
+.type-cell{font-family:'Fira Code',monospace;font-size:12px;color:var(--sp)}
+.cat-sm .type-cell{color:var(--sm)}
+.col-table tr:nth-child(even) td{background:#fafbfc}
+
+/* PRINCIPLES */
+.principles-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.principles-grid{grid-template-columns:1fr}
+.principle-item{background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;padding:12px 14px;
+  display:flex;flex-direction:column;gap:4px}
+.pr-key{font-size:11px;font-weight:800;color:var(--sp-dark);
+  text-transform:uppercase;letter-spacing:.5px}
+.cat-sm .pr-key{color:var(--sm-dark)}
+.pr-val{font-size:12px;color:var(--dark2);line-height:1.5}
+
+/* SUB EXAMPLE */
+.examples-container{display:flex;flex-direction:column;gap:28px}
+.sub-example{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.sub-ex-header{padding:10px 16px;background:var(--bg);
+  border-bottom:1px solid var(--border)}
+.sub-ex-badge{display:inline-block;font-size:11px;font-weight:700;
+  padding:3px 12px;border-radius:12px;border:1.5px solid}
+.badge-sp{background:var(--sp-light);color:var(--sp);border-color:var(--sp-mid)}
+.badge-sm{background:var(--sm-light);color:var(--sm);border-color:var(--sm-mid)}
+.badge-stat{background:#faf5ff;color:#7c3aed;border-color:#ddd6fe}
+.badge-viz{background:#fefce8;color:#854d0e;border-color:#fde047}
+
+/* CODE BLOCK — Prism.js */
+.code-block{border:1px solid #d0d7de;border-radius:8px;overflow:hidden;margin:0}
+.code-header{display:flex;align-items:center;justify-content:space-between;
+  background:#eef0f2;border-bottom:1px solid #d0d7de;padding:7px 14px}
+.code-lang{font-family:'Fira Code',monospace;font-size:10px;font-weight:600;
+  color:#57606a;letter-spacing:.8px;text-transform:uppercase}
+.code-copy{font-size:10px;font-weight:600;color:#57606a;
+  background:#fff;border:1px solid #d0d7de;border-radius:4px;
+  padding:2px 8px;cursor:pointer;transition:all .15s}
+.code-copy:hover{color:var(--sp);border-color:var(--sp)}
+pre.code{margin:0!important;padding:14px 16px!important;
+  background:#f6f8fa!important;border-radius:0!important;
+  border:none!important;overflow-x:auto;line-height:1.85!important}
+pre.code code{font-family:'Fira Code',monospace!important;
+  font-size:12.5px!important;background:none!important;
+  color:#24292f!important;text-shadow:none!important;padding:0!important}
+pre.code .token.comment{color:#6e7781;font-style:italic}
+pre.code .token.keyword{color:#cf222e;font-weight:600}
+pre.code .token.string,.token.char{color:#0a3069}
+pre.code .token.number,.token.boolean{color:#0550ae}
+pre.code .token.function{color:#8250df}
+pre.code .token.class-name,.token.builtin{color:#953800}
+pre.code .token.operator{color:#cf222e}
+pre.code .token.punctuation{color:#24292f}
+pre.code .token.decorator{color:#116329;font-style:italic}
+
+/* RESULT BOX */
+.result-box{background:var(--sp-light);border:1px solid var(--sp-mid);
+  border-left:4px solid var(--sp);border-radius:0 8px 8px 0;
+  padding:14px 16px;margin:12px 16px 0}
+.cat-sm .result-box{background:var(--sm-light);border-color:var(--sm-mid);border-left-color:var(--sm)}
+.result-box h5{font-size:11px;font-weight:700;color:var(--sp-dark);
+  letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px}
+.cat-sm .result-box h5{color:var(--sm-dark)}
+.result-box ul{padding-left:16px;margin-top:4px}
+.result-box li{font-size:13px;color:var(--dark2);line-height:1.65;margin-bottom:4px}
+.result-box code{font-family:'Fira Code',monospace;font-size:12px;
+  background:rgba(0,0,0,.05);padding:1px 5px;border-radius:4px}
+
+/* TIP BOX */
+.tip-box{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;
+  padding:10px 16px;margin:8px 16px 16px;font-size:12px;color:#92400e}
+.tip-box strong{color:#78350f}
+.tip-box code{font-family:'Fira Code',monospace;font-size:11.5px;
+  background:rgba(0,0,0,.05);padding:1px 5px;border-radius:4px}
+
+/* STEPS */
+.steps{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}
+.step{display:flex;align-items:center;gap:6px;
+  background:var(--sp-light);border:1px solid var(--sp-mid);
+  border-radius:20px;padding:3px 12px;
+  font-size:11px;font-weight:700;color:var(--sp-dark)}
+.cat-sm .step{background:var(--sm-light);border-color:var(--sm-mid);color:var(--sm-dark)}
+.step-num{width:16px;height:16px;border-radius:50%;background:var(--sp);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:800;flex-shrink:0}
+.cat-sm .step-num{background:var(--sm)}
+
+/* SEPARATOR */
+.cat-separator{display:flex;align-items:center;gap:12px;padding:8px 0 20px}
+.cat-sep-line{flex:1;height:1px;background:var(--border)}
+.cat-sep-label{font-size:13px;font-weight:800;color:var(--gray);
+  letter-spacing:.5px;white-space:nowrap}
+.cat-sep-sp{color:var(--sp)}
+.cat-sep-sm{color:var(--sm)}
+
+/* OVERVIEW */
+.overview-section{background:var(--white);border:1px solid var(--border);
+  border-radius:14px;padding:20px 24px;margin-bottom:24px}
+.overview-title{font-size:13px;font-weight:800;color:var(--dark);margin-bottom:16px}
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px}
+.ov-card{padding:12px;border-radius:10px;border:1.5px solid;
+  cursor:pointer;transition:transform .15s,box-shadow .15s;text-decoration:none}
+.ov-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.ov-card-name{font-family:'Fira Code',monospace;font-weight:700;font-size:12px;margin-bottom:3px}
+.ov-card-meta{font-size:10px;color:var(--gray);margin-bottom:4px}
+.ov-card-desc{font-size:11px;line-height:1.4}
+.ov-card.sp{background:var(--sp-light);border-color:var(--sp-mid);color:var(--sp)}
+.ov-card.sm{background:var(--sm-light);border-color:var(--sm-mid);color:var(--sm)}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-sp">scipy</span>
+      <span class="logo-sep">×</span>
+      <span class="logo-sm">statsmodels</span>
+      <span style="color:var(--gray2);font-size:12px;font-weight:400;margin-left:6px">완전정복</span>
+    </div>
+    <nav class="toc-nav">
+      <a class="toc-btn" href="#overview-sec">전체보기</a>
+      <a class="toc-btn" href="#sp_stats">분포</a>
+      <a class="toc-btn" href="#sp_optimize">최적화</a>
+      <a class="toc-btn" href="#sp_linalg">선형대수</a>
+      <a class="toc-btn" href="#sm_ols">회귀</a>
+      <a class="toc-btn" href="#sm_arima">시계열</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>scipy <em>×</em> statsmodels<br>완전정복</h1>
+  <p class="hero-sub">SciPy 11개 모듈 · statsmodels 8개 모델 · 확률분포·최적화·선형대수·신호처리·회귀·GLM·ANOVA·시계열(ARIMA) · 실행 가능 코드 + 결과 해석</p>
+  <div class="hero-chips">
+    <span class="chip">SciPy 11모듈</span>
+    <span class="chip">statsmodels 8모델</span>
+    <span class="chip">검증된 실행 코드</span>
+    <span class="chip">빅데분·ADP 대비</span>
+  </div>
+</div>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="sidebar-title">모듈 · 모델 목록</div>
+    <a class="sb-link" href="#sp_stats">#01 scipy.stats — 확률분포</a>
+<a class="sb-link" href="#sp_tests">#02 scipy.stats — 기술통계·검정</a>
+<a class="sb-link" href="#sp_optimize">#03 scipy.optimize — 최적화</a>
+<a class="sb-link" href="#sp_interp">#04 scipy.interpolate — 보간</a>
+<a class="sb-link" href="#sp_integrate">#05 scipy.integrate — 적분·ODE</a>
+<a class="sb-link" href="#sp_linalg">#06 scipy.linalg — 선형대수</a>
+<a class="sb-link" href="#sp_signal">#07 scipy.signal — 신호처리</a>
+<a class="sb-link" href="#sp_spatial">#08 scipy.spatial — 공간·거리</a>
+<a class="sb-link" href="#sp_fft">#09 scipy.fft — 푸리에 변환</a>
+<a class="sb-link" href="#sp_cluster">#10 scipy.cluster — 계층 군집</a>
+<a class="sb-link" href="#sp_sparse">#11 scipy.sparse — 희소행렬</a>
+<a class="sb-link" href="#sm_ols">#12 statsmodels — OLS 회귀</a>
+<a class="sb-link" href="#sm_diag">#13 statsmodels — 회귀 진단</a>
+<a class="sb-link" href="#sm_glm">#14 statsmodels — GLM</a>
+<a class="sb-link" href="#sm_logit">#15 statsmodels — 로지스틱 회귀</a>
+<a class="sb-link" href="#sm_anova">#16 statsmodels — ANOVA</a>
+<a class="sb-link" href="#sm_tsa">#17 statsmodels — 시계열 진단</a>
+<a class="sb-link" href="#sm_arima">#18 statsmodels — ARIMA·SARIMAX</a>
+<a class="sb-link" href="#sm_ets">#19 statsmodels — 분해·지수평활</a>
+  </aside>
+  <main class="content" id="overview-sec">
+
+    <div class="overview-section">
+      <div class="overview-title">📦 전체 모듈·모델 (19개)</div>
+      <div class="overview-grid"><a class="ov-card sp" href="#sp_stats"><div class="ov-card-name">scipy.stats — 확률분포</div><div class="ov-card-meta">확률분포</div><div class="ov-card-desc">60종 이상의 연속·이산 확률분포 객체. pdf/cdf/ppf/rvs로 밀도·누적·…</div></a>
+<a class="ov-card sp" href="#sp_tests"><div class="ov-card-name">scipy.stats — 기술통계·검정</div><div class="ov-card-meta">기술통계·검정</div><div class="ov-card-desc">describe·skew·kurtosis 등 요약통계와 정규성·등분산·적합도 검정.…</div></a>
+<a class="ov-card sp" href="#sp_optimize"><div class="ov-card-name">scipy.optimize — 최적화</div><div class="ov-card-meta">최적화·곡선적합</div><div class="ov-card-desc">함수 최소화, 비선형 곡선 적합, 방정식 근 찾기, 선형계획법. 머신러닝·계량 모델…</div></a>
+<a class="ov-card sp" href="#sp_interp"><div class="ov-card-name">scipy.interpolate — 보간</div><div class="ov-card-meta">보간</div><div class="ov-card-desc">이산 데이터 사이를 매끄럽게 메우는 보간. 1D 선형·스플라인부터 2D 산점 데이터…</div></a>
+<a class="ov-card sp" href="#sp_integrate"><div class="ov-card-name">scipy.integrate — 적분·ODE</div><div class="ov-card-meta">수치적분·미분방정식</div><div class="ov-card-desc">정적분 수치 계산과 상미분방정식(ODE) 초기값 문제 해석. 물리·역학·역학적 모델…</div></a>
+<a class="ov-card sp" href="#sp_linalg"><div class="ov-card-name">scipy.linalg — 선형대수</div><div class="ov-card-meta">선형대수</div><div class="ov-card-desc">연립방정식·역행렬·고유값·행렬분해(LU·QR·SVD·Cholesky). numpy.…</div></a>
+<a class="ov-card sp" href="#sp_signal"><div class="ov-card-name">scipy.signal — 신호처리</div><div class="ov-card-meta">신호처리</div><div class="ov-card-desc">디지털 필터 설계·적용, 피크 탐지, 합성곱, 스펙트럼 추정. 센서·시계열·음성 데…</div></a>
+<a class="ov-card sp" href="#sp_spatial"><div class="ov-card-name">scipy.spatial — 공간·거리</div><div class="ov-card-meta">공간 자료구조</div><div class="ov-card-desc">거리 계산, KD-Tree 최근접 탐색, 볼록껍질·보로노이·들로네 삼각분할. KNN…</div></a>
+<a class="ov-card sp" href="#sp_fft"><div class="ov-card-name">scipy.fft — 푸리에 변환</div><div class="ov-card-meta">주파수 분석</div><div class="ov-card-desc">고속 푸리에 변환(FFT)으로 신호를 주파수 성분으로 분해. 주기 탐지·필터링·스펙…</div></a>
+<a class="ov-card sp" href="#sp_cluster"><div class="ov-card-name">scipy.cluster — 계층 군집</div><div class="ov-card-meta">계층적 군집화</div><div class="ov-card-desc">계층적(병합) 군집화와 덴드로그램. 군집 수를 미리 정하지 않고 거리 기반으로 트리…</div></a>
+<a class="ov-card sp" href="#sp_sparse"><div class="ov-card-name">scipy.sparse — 희소행렬</div><div class="ov-card-meta">희소행렬</div><div class="ov-card-desc">대부분이 0인 행렬을 메모리 효율적으로 저장·연산. TF-IDF·추천·그래프 인접행…</div></a>
+<a class="ov-card sm" href="#sm_ols"><div class="ov-card-name">statsmodels — OLS 회귀</div><div class="ov-card-meta">선형회귀</div><div class="ov-card-desc">최소제곱 선형회귀. summary()로 계수·p값·R²·신뢰구간을 통계학적으로 완전…</div></a>
+<a class="ov-card sm" href="#sm_diag"><div class="ov-card-name">statsmodels — 회귀 진단</div><div class="ov-card-meta">회귀 진단</div><div class="ov-card-desc">OLS 가정(선형성·등분산·정규성·독립성·다중공선성) 검증. 신뢰할 수 있는 추론의…</div></a>
+<a class="ov-card sm" href="#sm_glm"><div class="ov-card-name">statsmodels — GLM</div><div class="ov-card-meta">일반화 선형모형</div><div class="ov-card-desc">정규분포 가정을 넘어선 회귀. 링크함수+분포족으로 카운트(포아송)·비율·양수 연속(…</div></a>
+<a class="ov-card sm" href="#sm_logit"><div class="ov-card-name">statsmodels — 로지스틱 회귀</div><div class="ov-card-meta">로지스틱 회귀</div><div class="ov-card-desc">이진 분류의 통계적 모델. 오즈비(OR)·계수 유의성·신뢰구간으로 '왜'를 설명(의…</div></a>
+<a class="ov-card sm" href="#sm_anova"><div class="ov-card-name">statsmodels — ANOVA</div><div class="ov-card-meta">분산분석</div><div class="ov-card-desc">3개 이상 집단 평균 비교와 요인 효과 분해. 일원·이원·교호작용 분석을 회귀 프레…</div></a>
+<a class="ov-card sm" href="#sm_tsa"><div class="ov-card-name">statsmodels — 시계열 진단</div><div class="ov-card-meta">정상성·ACF/PACF</div><div class="ov-card-desc">시계열 분석의 출발점. 정상성 검정(ADF·KPSS)과 ACF/PACF로 차분 차수…</div></a>
+<a class="ov-card sm" href="#sm_arima"><div class="ov-card-name">statsmodels — ARIMA·SARIMAX</div><div class="ov-card-meta">ARIMA·예측</div><div class="ov-card-desc">ARIMA(p,d,q)와 계절·외생변수를 포함한 SARIMAX로 시계열을 모델링하고…</div></a>
+<a class="ov-card sm" href="#sm_ets"><div class="ov-card-name">statsmodels — 분해·지수평활</div><div class="ov-card-meta">분해·ETS</div><div class="ov-card-desc">시계열을 추세·계절·잔차로 분해하고, 지수평활(Holt-Winters)로 추세·계절…</div></a></div>
+    </div>
+
+    <div class="cat-separator"><div class="cat-sep-line"></div><span class="cat-sep-label cat-sep-sp">🔬 SciPy — 과학·수치 계산</span><div class="cat-sep-line"></div></div>
+
+<section class="section cat-sp" id="sp_stats">
+<div class="section-head">
+  <div class="sec-num">01</div>
+  <div class="sec-info">
+    <span class="sec-name">scipy.stats — 확률분포</span>
+    <span class="sec-badge">확률분포</span>
+  </div>
+</div>
+<input type="radio" name="t-sp_stats" id="r-sp_stats-overview" class="tab-radio" checked>
+<input type="radio" name="t-sp_stats" id="r-sp_stats-principles" class="tab-radio">
+<input type="radio" name="t-sp_stats" id="r-sp_stats-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sp_stats-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sp_stats-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sp_stats-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sp_stats-overview">
+<p class="ds-desc">60종 이상의 연속·이산 확률분포 객체. pdf/cdf/ppf/rvs로 밀도·누적·분위수·난수를 한 인터페이스로 다룬다.</p>
+<div class="meta-chips"><span class="meta-chip">연속분포 100+</span><span class="meta-chip">이산분포 15+</span><span class="meta-chip">통일 API</span><span class="meta-chip cat-sp">확률분포</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>stats.norm(loc, scale)</code></td><td class="type-cell">rv 객체</td><td>정규분포 (평균 loc, 표준편차 scale)</td></tr><tr><td><code>.pdf(x)</code></td><td class="type-cell">float/array</td><td>확률밀도함수 f(x)</td></tr><tr><td><code>.cdf(x)</code></td><td class="type-cell">float/array</td><td>누적분포 P(X≤x)</td></tr><tr><td><code>.ppf(q)</code></td><td class="type-cell">float/array</td><td>분위수(역CDF) — q=0.975 → 1.96</td></tr><tr><td><code>.rvs(size)</code></td><td class="type-cell">array</td><td>난수 표본 추출</td></tr><tr><td><code>.sf(x)</code></td><td class="type-cell">float</td><td>생존함수 1-CDF (우측 꼬리)</td></tr><tr><td><code>dist.fit(data)</code></td><td class="type-cell">tuple</td><td>MLE 모수 추정</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sp_stats-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">동결분포(frozen)</span><span class="pr-val">norm(0,1)처럼 모수를 고정하면 메서드 호출이 간결해짐</span></div><div class="principle-item"><span class="pr-key">loc·scale 규약</span><span class="pr-val">거의 모든 분포가 loc(위치)·scale(척도)를 공통 인자로 가짐</span></div><div class="principle-item"><span class="pr-key">ppf = 임계값</span><span class="pr-val">검정·신뢰구간의 임계값은 ppf로 구함 (z_0.975=norm.ppf(0.975))</span></div><div class="principle-item"><span class="pr-key">이산 분포</span><span class="pr-val">binom·poisson 등은 pdf 대신 pmf 사용</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sp_stats-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sp">정규분포 — pdf·cdf·ppf·신뢰구간</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>분포 동결</span>
+<span class="step"><span class="step-num">2</span>확률 계산</span>
+<span class="step"><span class="step-num">3</span>임계값·구간</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy import stats
+import numpy as np
+
+# 평균 100, 표준편차 15 인 IQ 분포
+iq = stats.norm(loc=100, scale=15)
+
+print(f&quot;P(X&lt;=115)       = {iq.cdf(115):.4f}&quot;)      # 누적확률
+print(f&quot;P(85&lt;=X&lt;=115)   = {iq.cdf(115)-iq.cdf(85):.4f}&quot;)
+print(f&quot;상위 5% 컷오프   = {iq.ppf(0.95):.2f}&quot;)     # 분위수
+print(f&quot;x=130 의 밀도    = {iq.pdf(130):.5f}&quot;)
+
+# 95% 신뢰구간 (양측)
+lo, hi = iq.ppf([0.025, 0.975])
+print(f&quot;95% 구간        = [{lo:.2f}, {hi:.2f}]&quot;)
+
+# 표준정규 임계값 (검정에서 자주 쓰는 값)
+print(f&quot;z_0.975         = {stats.norm.ppf(0.975):.4f}&quot;)  # 1.96</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>cdf</code>는 누적확률, <code>ppf</code>는 그 역함수(분위수)로 검정 임계값을 얻는 핵심 메서드</li>
+<li>동결분포 <code>iq = norm(100,15)</code>로 두면 모수를 매번 넘기지 않아 코드가 깔끔</li>
+<li>z_0.975 = 1.96 — 양측 95% 신뢰구간·검정의 표준 임계값</li>
+<li>95% 구간 ≈ [70.6, 129.4] — 평균 ± 1.96σ</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> <code>sf(x)=1-cdf(x)</code>는 꼬리확률을 부동소수 오차 없이 정밀하게 계산할 때 사용</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sp">이항·포아송 — 이산분포 pmf</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>이항 pmf</span>
+<span class="step"><span class="step-num">2</span>포아송 근사</span>
+<span class="step"><span class="step-num">3</span>누적확률</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy import stats
+
+# 이항분포: n=10회 시도, 성공확률 p=0.3
+n, p = 10, 0.3
+binom = stats.binom(n, p)
+print(f&quot;P(정확히 3회 성공) = {binom.pmf(3):.4f}&quot;)
+print(f&quot;P(3회 이하)        = {binom.cdf(3):.4f}&quot;)
+print(f&quot;기대값·분산        = {binom.mean():.2f}, {binom.var():.2f}&quot;)
+
+# 포아송분포: 평균 발생률 lambda=2.5
+pois = stats.poisson(mu=2.5)
+print(f&quot;P(X=0) (무사고)    = {pois.pmf(0):.4f}&quot;)
+print(f&quot;P(X&gt;=5)            = {pois.sf(4):.4f}&quot;)  # sf(4)=P(X&gt;4)=P(X&gt;=5)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>이산분포는 <code>pdf</code>가 아닌 <code>pmf</code>(확률질량함수) 사용</li>
+<li>이항분포 기대값 = np = 3.0, 분산 = np(1-p) = 2.1</li>
+<li>포아송은 <code>mu</code>(λ)만으로 정의 — 단위시간당 평균 발생 횟수</li>
+<li><code>sf(4)</code>로 P(X≥5)를 구할 때 경계값에 주의(이산은 sf(k)=P(X>k))</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> np≥5 이고 n(1-p)≥5 이면 이항분포를 정규분포로 근사 가능</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-stat">분포 적합 — 데이터에서 모수 추정(fit)</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>데이터 생성</span>
+<span class="step"><span class="step-num">2</span>MLE 적합</span>
+<span class="step"><span class="step-num">3</span>적합도 비교</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy import stats
+import numpy as np
+
+np.random.seed(42)
+# 실제로는 감마분포(shape=2, scale=2)에서 나온 데이터
+data = stats.gamma.rvs(a=2, scale=2, size=500)
+
+# 감마분포로 MLE 적합
+a_hat, loc_hat, scale_hat = stats.gamma.fit(data, floc=0)  # loc 고정
+print(f&quot;추정 shape={a_hat:.3f}, scale={scale_hat:.3f}&quot;)
+
+# 정규분포로 잘못 적합했을 때와 적합도(KS) 비교
+ks_gamma = stats.kstest(data, &quot;gamma&quot;, args=(a_hat, loc_hat, scale_hat))
+mu, sd = stats.norm.fit(data)
+ks_norm = stats.kstest(data, &quot;norm&quot;, args=(mu, sd))
+print(f&quot;KS p-value  gamma={ks_gamma.pvalue:.3f}  norm={ks_norm.pvalue:.4f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>fit()</code>은 최대우도추정(MLE)으로 모수를 반환 — 순서는 (shape, loc, scale)</li>
+<li><code>floc=0</code>으로 위치모수를 0에 고정하면 추정이 안정적(양수 지지 분포에서 권장)</li>
+<li>KS 검정 p-value가 큰 쪽(gamma)이 데이터를 더 잘 설명 — 정규 적합은 기각</li>
+<li>분포 가정 검증 시 fit → kstest 조합이 표준 워크플로</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> <code>stats.probplot(data, dist='gamma', sparams=(a_hat,))</code>로 Q-Q 플롯 시각 확인</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sp" id="sp_tests">
+<div class="section-head">
+  <div class="sec-num">02</div>
+  <div class="sec-info">
+    <span class="sec-name">scipy.stats — 기술통계·검정</span>
+    <span class="sec-badge">기술통계·검정</span>
+  </div>
+</div>
+<input type="radio" name="t-sp_tests" id="r-sp_tests-overview" class="tab-radio" checked>
+<input type="radio" name="t-sp_tests" id="r-sp_tests-principles" class="tab-radio">
+<input type="radio" name="t-sp_tests" id="r-sp_tests-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sp_tests-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sp_tests-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sp_tests-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sp_tests-overview">
+<p class="ds-desc">describe·skew·kurtosis 등 요약통계와 정규성·등분산·적합도 검정. (t·ANOVA·카이제곱은 별도 검정 가이드 참고)</p>
+<div class="meta-chips"><span class="meta-chip">요약통계</span><span class="meta-chip">정규성 검정</span><span class="meta-chip">등분산 검정</span><span class="meta-chip cat-sp">기술통계·검정</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>stats.describe(x)</code></td><td class="type-cell">namedtuple</td><td>n·평균·분산·왜도·첨도 한번에</td></tr><tr><td><code>stats.skew/kurtosis</code></td><td class="type-cell">float</td><td>왜도·첨도(기본 Fisher 정의)</td></tr><tr><td><code>stats.zscore(x)</code></td><td class="type-cell">array</td><td>표준점수 (x-μ)/σ</td></tr><tr><td><code>stats.shapiro(x)</code></td><td class="type-cell">(W, p)</td><td>Shapiro-Wilk 정규성 (n<5000)</td></tr><tr><td><code>stats.normaltest(x)</code></td><td class="type-cell">(stat, p)</td><td>D'Agostino 왜도·첨도 결합 정규성</td></tr><tr><td><code>stats.levene(*a)</code></td><td class="type-cell">(stat, p)</td><td>등분산 검정(이상치에 강건)</td></tr><tr><td><code>stats.iqr(x)</code></td><td class="type-cell">float</td><td>사분위범위 Q3-Q1</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sp_tests-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">왜도·첨도</span><span class="pr-val">skew>0 우측꼬리, kurtosis>0 정규보다 뾰족(Fisher: 정규=0)</span></div><div class="principle-item"><span class="pr-key">정규성 선택</span><span class="pr-val">n<5000 Shapiro, 그 이상 normaltest/Anderson</span></div><div class="principle-item"><span class="pr-key">등분산 선택</span><span class="pr-val">정규면 Bartlett, 비정규/이상치면 Levene</span></div><div class="principle-item"><span class="pr-key">trim 통계</span><span class="pr-val">tmean·trim_mean으로 이상치 절사 평균 계산</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sp_tests-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sp">기술통계 종합 — describe·왜도·첨도</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>요약통계</span>
+<span class="step"><span class="step-num">2</span>분포 형태</span>
+<span class="step"><span class="step-num">3</span>표준화</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy import stats
+import numpy as np
+
+np.random.seed(0)
+# 오른쪽으로 치우친 데이터(소득 등)
+x = stats.lognorm.rvs(s=0.6, scale=50, size=300)
+
+d = stats.describe(x)
+print(f&quot;n={d.nobs}  mean={d.mean:.2f}  var={d.variance:.2f}&quot;)
+print(f&quot;min/max = {d.minmax[0]:.1f} / {d.minmax[1]:.1f}&quot;)
+print(f&quot;왜도(skew)     = {d.skewness:.3f}&quot;)   # &gt;0 우측 꼬리
+print(f&quot;첨도(kurtosis) = {d.kurtosis:.3f}&quot;)   # &gt;0 뾰족(Fisher)
+
+# 절사평균(상하위 10% 제거) — 이상치 영향 완화
+print(f&quot;평균       = {np.mean(x):.2f}&quot;)
+print(f&quot;10% 절사평균 = {stats.trim_mean(x, 0.1):.2f}&quot;)
+print(f&quot;IQR        = {stats.iqr(x):.2f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>describe</code> 한 번으로 표본수·평균·분산·왜도·첨도·최소최대를 namedtuple로 반환</li>
+<li>왜도>0 → 오른쪽 긴 꼬리(소득·대기시간 등 전형적), 첨도>0 → 정규보다 뾰족</li>
+<li>절사평균이 산술평균보다 작음 → 큰 이상치가 평균을 끌어올렸다는 신호</li>
+<li>scipy 첨도는 기본 Fisher 정의(정규분포=0), Pearson(정규=3)과 구분</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> <code>stats.kurtosis(x, fisher=False)</code>로 Pearson 첨도(정규=3) 전환 가능</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-stat">정규성 검정 — Shapiro·normaltest·Anderson</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>3가지 검정</span>
+<span class="step"><span class="step-num">2</span>p-value 비교</span>
+<span class="step"><span class="step-num">3</span>판정</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy import stats
+import numpy as np
+
+np.random.seed(1)
+normal_data = stats.norm.rvs(size=200)
+skewed_data = stats.expon.rvs(size=200)
+
+for name, data in [(&quot;정규&quot;, normal_data), (&quot;지수&quot;, skewed_data)]:
+    w, p_sw = stats.shapiro(data)
+    k2, p_dp = stats.normaltest(data)         # D&#x27;Agostino-Pearson
+    ad = stats.anderson(data, dist=&quot;norm&quot;)    # Anderson-Darling
+    crit = ad.critical_values[2]              # 5% 임계값
+    print(f&quot;[{name}] Shapiro p={p_sw:.4f} | normaltest p={p_dp:.4f} &quot;
+          f&quot;| Anderson A2={ad.statistic:.3f} (5%임계 {crit:.3f})&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>귀무가설 H₀: 데이터가 정규분포를 따른다 → p>0.05면 정규성 채택</li>
+<li>정규 데이터는 세 검정 모두 p>0.05(채택), 지수 데이터는 p≈0(기각)</li>
+<li>Anderson은 p값 대신 통계량 A²을 임계값과 직접 비교(A²>임계 → 기각)</li>
+<li>Shapiro는 n<5000 권장 — 대표본에선 미세한 비정규도 유의하게 나오므로 Q-Q 플롯 병행</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 대표본(n수만)에선 검정이 과민해짐 → 히스토그램·Q-Q 플롯 등 시각 진단을 함께 사용</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-stat">등분산 검정 — Levene·Bartlett</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>그룹 분산</span>
+<span class="step"><span class="step-num">2</span>Levene/Bartlett</span>
+<span class="step"><span class="step-num">3</span>t검정 옵션 결정</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy import stats
+import numpy as np
+
+np.random.seed(2)
+g1 = stats.norm.rvs(loc=50, scale=5,  size=40)
+g2 = stats.norm.rvs(loc=52, scale=12, size=40)   # 분산이 큼
+
+# Levene: 정규성에 덜 민감(이상치에 강건) — 실무 1순위
+stat_l, p_l = stats.levene(g1, g2)
+# Bartlett: 데이터가 정규일 때 검정력 높음
+stat_b, p_b = stats.bartlett(g1, g2)
+print(f&quot;Levene   stat={stat_l:.3f}, p={p_l:.4f}&quot;)
+print(f&quot;Bartlett stat={stat_b:.3f}, p={p_b:.4f}&quot;)
+
+equal_var = p_l &gt; 0.05
+print(f&quot;등분산 가정? {equal_var} -&gt; ttest equal_var={equal_var}&quot;)
+t, p = stats.ttest_ind(g1, g2, equal_var=equal_var)  # 자동으로 Welch 선택
+print(f&quot;t-test  t={t:.3f}, p={p:.4f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>H₀: 그룹 분산이 모두 같다 → p<0.05면 이분산(등분산 기각)</li>
+<li>분산이 다른 두 그룹이므로 Levene p<0.05 → 등분산 기각</li>
+<li>등분산 검정 결과로 t검정의 <code>equal_var</code>를 결정 → False면 Welch's t-test</li>
+<li>Levene은 이상치·비정규에 강건해 실무 기본값, Bartlett은 정규 가정 충족 시 검정력↑</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> ANOVA 전에도 동일하게 Levene으로 등분산 가정을 확인하는 것이 표준 절차</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sp" id="sp_optimize">
+<div class="section-head">
+  <div class="sec-num">03</div>
+  <div class="sec-info">
+    <span class="sec-name">scipy.optimize — 최적화</span>
+    <span class="sec-badge">최적화·곡선적합</span>
+  </div>
+</div>
+<input type="radio" name="t-sp_optimize" id="r-sp_optimize-overview" class="tab-radio" checked>
+<input type="radio" name="t-sp_optimize" id="r-sp_optimize-principles" class="tab-radio">
+<input type="radio" name="t-sp_optimize" id="r-sp_optimize-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sp_optimize-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sp_optimize-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sp_optimize-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sp_optimize-overview">
+<p class="ds-desc">함수 최소화, 비선형 곡선 적합, 방정식 근 찾기, 선형계획법. 머신러닝·계량 모델의 수치 엔진.</p>
+<div class="meta-chips"><span class="meta-chip">최소화</span><span class="meta-chip">curve_fit</span><span class="meta-chip">root</span><span class="meta-chip">linprog</span><span class="meta-chip cat-sp">최적화·곡선적합</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>minimize(f, x0)</code></td><td class="type-cell">OptimizeResult</td><td>다변수 함수 최소화(BFGS 등)</td></tr><tr><td><code>minimize_scalar(f)</code></td><td class="type-cell">result</td><td>1변수 최소화</td></tr><tr><td><code>curve_fit(f, x, y)</code></td><td class="type-cell">(popt, pcov)</td><td>비선형 최소제곱 곡선 적합</td></tr><tr><td><code>root(f, x0)</code></td><td class="type-cell">result</td><td>비선형 방정식 f(x)=0 해</td></tr><tr><td><code>brentq(f, a, b)</code></td><td class="type-cell">float</td><td>구간 내 1변수 근(괄호법)</td></tr><tr><td><code>linprog(c, A_ub, b_ub)</code></td><td class="type-cell">result</td><td>선형계획법(최소화)</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sp_optimize-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">초기값 x0</span><span class="pr-val">지역최소에 빠질 수 있어 초기값·다중시작이 중요</span></div><div class="principle-item"><span class="pr-key">제약조건</span><span class="pr-val">bounds·constraints로 박스·등식·부등식 제약 부여</span></div><div class="principle-item"><span class="pr-key">curve_fit 분산</span><span class="pr-val">pcov 대각 제곱근이 모수 표준오차</span></div><div class="principle-item"><span class="pr-key">linprog 부호</span><span class="pr-val">기본은 최소화 — 최대화는 c에 -1 곱함</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sp_optimize-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sp">비선형 곡선 적합 — curve_fit</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>모델 정의</span>
+<span class="step"><span class="step-num">2</span>curve_fit</span>
+<span class="step"><span class="step-num">3</span>표준오차</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy.optimize import curve_fit
+import numpy as np
+
+# 모델: y = a * exp(-b*x) + c  (지수 감쇠)
+def model(x, a, b, c):
+    return a * np.exp(-b * x) + c
+
+np.random.seed(0)
+x = np.linspace(0, 4, 50)
+y_true = model(x, 2.5, 1.3, 0.5)
+y = y_true + 0.05 * np.random.randn(len(x))   # 노이즈 추가
+
+popt, pcov = curve_fit(model, x, y, p0=[1, 1, 1])  # p0=초기 추정
+perr = np.sqrt(np.diag(pcov))                       # 표준오차
+for name, val, err in zip([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;], popt, perr):
+    print(f&quot;{name} = {val:.3f} ± {err:.3f}&quot;)
+
+# 결정계수 R^2
+resid = y - model(x, *popt)
+r2 = 1 - np.sum(resid**2) / np.sum((y - y.mean())**2)
+print(f&quot;R^2 = {r2:.4f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>curve_fit</code>은 임의의 비선형 모델을 최소제곱으로 적합 — 추정 모수 popt 반환</li>
+<li>공분산 <code>pcov</code>의 대각성분 제곱근이 각 모수의 표준오차(±)</li>
+<li>초기값 <code>p0</code>가 나쁘면 수렴 실패 — 모델 형태에 맞춰 합리적으로 설정</li>
+<li>추정값이 참값(2.5, 1.3, 0.5)에 근접, R²≈0.99로 적합 양호</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 측정오차가 점마다 다르면 <code>sigma=</code>와 <code>absolute_sigma=True</code>로 가중 적합</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sp">다변수 최소화 — minimize(제약조건)</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>목적함수</span>
+<span class="step"><span class="step-num">2</span>제약·경계</span>
+<span class="step"><span class="step-num">3</span>SLSQP 최적화</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy.optimize import minimize
+import numpy as np
+
+# 목적: f(x,y) = (x-1)^2 + (y-2.5)^2  최소화
+def f(v):
+    x, y = v
+    return (x - 1)**2 + (y - 2.5)**2
+
+# 제약: x + y &lt;= 3,  x &gt;= 0, y &gt;= 0
+cons = [{&quot;type&quot;: &quot;ineq&quot;, &quot;fun&quot;: lambda v: 3 - v[0] - v[1]}]
+bounds = [(0, None), (0, None)]
+
+res = minimize(f, x0=[0, 0], method=&quot;SLSQP&quot;,
+               bounds=bounds, constraints=cons)
+print(&quot;성공:&quot;, res.success)
+print(f&quot;최적해 x={res.x[0]:.3f}, y={res.x[1]:.3f}&quot;)
+print(f&quot;최소값 f={res.fun:.4f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>제약 없는 최소는 (1, 2.5)지만 x+y≤3 제약 때문에 경계로 밀려난 해를 찾음</li>
+<li><code>ineq</code> 제약은 fun(v)≥0 형태로 작성 — 3-x-y≥0이 x+y≤3을 의미</li>
+<li>SLSQP는 부등식·등식·경계 제약을 모두 지원하는 범용 알고리즘</li>
+<li><code>res.success</code>로 수렴 여부를 반드시 확인</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 제약 없는 매끈한 함수엔 'BFGS', 경계만 있으면 'L-BFGS-B'가 빠르고 안정적</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-stat">방정식 근·선형계획법 — brentq·linprog</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>근 찾기</span>
+<span class="step"><span class="step-num">2</span>LP 정식화</span>
+<span class="step"><span class="step-num">3</span>최적해</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy.optimize import brentq, linprog
+import numpy as np
+
+# 1) 방정식 근: x^3 - 2x - 5 = 0  (구간 [2,3]에 근 존재)
+root = brentq(lambda x: x**3 - 2*x - 5, 2, 3)
+print(f&quot;근 x = {root:.6f}&quot;)
+
+# 2) 선형계획법:  max 3x + 2y  s.t. x+y&lt;=4, x+3y&lt;=6, x,y&gt;=0
+#    linprog은 최소화 -&gt; 목적식에 음수
+c = [-3, -2]
+A_ub = [[1, 1], [1, 3]]
+b_ub = [4, 6]
+res = linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=[(0, None), (0, None)])
+print(f&quot;최적 x={res.x[0]:.2f}, y={res.x[1]:.2f}&quot;)
+print(f&quot;최대 목적값 = {-res.fun:.2f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>brentq</code>는 부호가 바뀌는 구간 [a,b]에서 근을 안정적으로 수렴(괄호법)</li>
+<li><code>linprog</code>은 최소화 전용 → 최대화 문제는 목적계수 c에 −1을 곱해 변환</li>
+<li>제약 Ax≤b를 A_ub·b_ub로, 변수 범위를 bounds로 전달</li>
+<li>최적해 (x=3, y=1)에서 목적값 11 — 꼭짓점 해(LP의 전형)</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 등식 제약은 <code>A_eq, b_eq</code>로 추가, 정수해가 필요하면 <code>milp</code>(혼합정수계획) 사용</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sp" id="sp_interp">
+<div class="section-head">
+  <div class="sec-num">04</div>
+  <div class="sec-info">
+    <span class="sec-name">scipy.interpolate — 보간</span>
+    <span class="sec-badge">보간</span>
+  </div>
+</div>
+<input type="radio" name="t-sp_interp" id="r-sp_interp-overview" class="tab-radio" checked>
+<input type="radio" name="t-sp_interp" id="r-sp_interp-principles" class="tab-radio">
+<input type="radio" name="t-sp_interp" id="r-sp_interp-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sp_interp-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sp_interp-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sp_interp-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sp_interp-overview">
+<p class="ds-desc">이산 데이터 사이를 매끄럽게 메우는 보간. 1D 선형·스플라인부터 2D 산점 데이터 격자화까지.</p>
+<div class="meta-chips"><span class="meta-chip">interp1d</span><span class="meta-chip">스플라인</span><span class="meta-chip">griddata</span><span class="meta-chip cat-sp">보간</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>interp1d(x, y, kind)</code></td><td class="type-cell">함수</td><td>1D 보간(linear/cubic 등)</td></tr><tr><td><code>CubicSpline(x, y)</code></td><td class="type-cell">함수</td><td>3차 자연 스플라인(매끈+미분 가능)</td></tr><tr><td><code>UnivariateSpline</code></td><td class="type-cell">함수</td><td>평활 스플라인(노이즈 데이터)</td></tr><tr><td><code>griddata(pts, v, grid)</code></td><td class="type-cell">array</td><td>2D 산점→격자 보간</td></tr><tr><td><code>interpn(pts, v, xi)</code></td><td class="type-cell">array</td><td>정규격자 다차원 보간</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sp_interp-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">외삽 주의</span><span class="pr-val">범위 밖은 부정확 — fill_value/bounds_error로 제어</span></div><div class="principle-item"><span class="pr-key">kind 선택</span><span class="pr-val">linear 빠름, cubic 매끄러움, nearest 계단형</span></div><div class="principle-item"><span class="pr-key">스플라인 평활</span><span class="pr-val">UnivariateSpline의 s 인자로 노이즈 정도 조절</span></div><div class="principle-item"><span class="pr-key">보간 vs 회귀</span><span class="pr-val">보간은 점을 통과, 회귀는 근사(노이즈 흡수)</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sp_interp-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sp">1D 보간 — 선형·3차 스플라인 비교</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>관측점</span>
+<span class="step"><span class="step-num">2</span>보간기 생성</span>
+<span class="step"><span class="step-num">3</span>조밀 평가</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy.interpolate import interp1d, CubicSpline
+import numpy as np
+
+# 듬성한 관측 (월별 기온)
+x = np.arange(0, 13, 2)            # 0,2,4,...,12 월
+y = np.array([2, 7, 18, 26, 24, 12, 4])
+
+f_lin = interp1d(x, y, kind=&quot;linear&quot;)
+f_cub = CubicSpline(x, y)          # 3차 스플라인
+
+xx = np.linspace(0, 12, 100)
+print(&quot;월=5 추정:&quot;)
+print(f&quot;  선형     = {f_lin(5):.2f}&quot;)
+print(f&quot;  3차스플라인 = {f_cub(5):.2f}&quot;)
+print(f&quot;  스플라인 1차도함수(기울기) = {f_cub(5, 1):.2f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>interp1d</code> 선형 보간은 점 사이를 직선으로 연결 — 빠르지만 꺾임 발생</li>
+<li><code>CubicSpline</code>은 곡률까지 연속이라 매끄럽고 미분(기울기·가속도)도 제공</li>
+<li>스플라인은 <code>f_cub(5, 1)</code>처럼 도함수 차수를 지정해 변화율 추정 가능</li>
+<li>보간 함수는 관측점을 정확히 통과(노이즈가 없다는 가정)</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 범위 밖 평가가 필요하면 <code>interp1d(..., fill_value='extrapolate')</code></div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-viz">2D 산점 데이터 격자화 — griddata</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>불규칙 측정점</span>
+<span class="step"><span class="step-num">2</span>격자 정의</span>
+<span class="step"><span class="step-num">3</span>griddata 보간</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy.interpolate import griddata
+import numpy as np
+
+np.random.seed(0)
+# 불규칙 위치의 측정값 (예: 지점별 강수량)
+pts = np.random.rand(40, 2)                # (x,y) 좌표 40개
+vals = np.sin(pts[:,0]*6) * np.cos(pts[:,1]*6)
+
+# 100x100 정규 격자
+gx, gy = np.mgrid[0:1:100j, 0:1:100j]
+grid_lin = griddata(pts, vals, (gx, gy), method=&quot;linear&quot;)
+grid_cub = griddata(pts, vals, (gx, gy), method=&quot;cubic&quot;)
+
+print(&quot;격자 shape:&quot;, grid_cub.shape)
+print(f&quot;중앙(0.5,0.5) cubic 추정 = &quot;
+      f&quot;{griddata(pts, vals, (0.5, 0.5), method=&#x27;cubic&#x27;):.4f}&quot;)
+# linear/cubic은 볼록껍질 밖이 NaN -&gt; nearest로 채우기
+print(&quot;NaN 개수(cubic):&quot;, np.isnan(grid_cub).sum())</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>griddata</code>는 불규칙 산점 데이터를 정규 격자로 변환(등고선·히트맵의 전처리)</li>
+<li>method는 nearest(계단)·linear(삼각분할)·cubic(매끈) 중 선택</li>
+<li>linear·cubic은 데이터의 볼록껍질(convex hull) 밖을 NaN으로 둠 → 외삽 안 함</li>
+<li>외곽까지 채우려면 nearest 결과로 NaN을 메우는 2단계 전략</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 정규 격자 입력이면 <code>griddata</code>보다 <code>RegularGridInterpolator</code>가 훨씬 빠름</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sp" id="sp_integrate">
+<div class="section-head">
+  <div class="sec-num">05</div>
+  <div class="sec-info">
+    <span class="sec-name">scipy.integrate — 적분·ODE</span>
+    <span class="sec-badge">수치적분·미분방정식</span>
+  </div>
+</div>
+<input type="radio" name="t-sp_integrate" id="r-sp_integrate-overview" class="tab-radio" checked>
+<input type="radio" name="t-sp_integrate" id="r-sp_integrate-principles" class="tab-radio">
+<input type="radio" name="t-sp_integrate" id="r-sp_integrate-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sp_integrate-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sp_integrate-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sp_integrate-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sp_integrate-overview">
+<p class="ds-desc">정적분 수치 계산과 상미분방정식(ODE) 초기값 문제 해석. 물리·역학·역학적 모델링의 핵심.</p>
+<div class="meta-chips"><span class="meta-chip">quad</span><span class="meta-chip">solve_ivp</span><span class="meta-chip">trapezoid</span><span class="meta-chip cat-sp">수치적분·미분방정식</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>quad(f, a, b)</code></td><td class="type-cell">(값, 오차)</td><td>적응형 1D 정적분</td></tr><tr><td><code>dblquad / tplquad</code></td><td class="type-cell">(값, 오차)</td><td>2D·3D 다중적분</td></tr><tr><td><code>trapezoid(y, x)</code></td><td class="type-cell">float</td><td>샘플 데이터 사다리꼴 적분</td></tr><tr><td><code>simpson(y, x)</code></td><td class="type-cell">float</td><td>Simpson 법칙 적분(더 정밀)</td></tr><tr><td><code>solve_ivp(f, span, y0)</code></td><td class="type-cell">result</td><td>ODE 초기값 문제(권장)</td></tr><tr><td><code>cumulative_trapezoid</code></td><td class="type-cell">array</td><td>누적 적분(곡선 아래 누적 면적)</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sp_integrate-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">quad vs 샘플</span><span class="pr-val">함수식 있으면 quad, 데이터점만 있으면 trapezoid/simpson</span></div><div class="principle-item"><span class="pr-key">solve_ivp 우선</span><span class="pr-val">구식 odeint보다 solve_ivp 사용 권장(이벤트·메서드 다양)</span></div><div class="principle-item"><span class="pr-key">stiff 문제</span><span class="pr-val">강성(stiff) ODE는 method='BDF'/'Radau'</span></div><div class="principle-item"><span class="pr-key">t_eval</span><span class="pr-val">원하는 시점의 해를 t_eval로 지정</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sp_integrate-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sp">정적분 — quad·샘플 적분</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>함수 적분</span>
+<span class="step"><span class="step-num">2</span>샘플 적분</span>
+<span class="step"><span class="step-num">3</span>오차 비교</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy import integrate
+import numpy as np
+
+# 1) 함수식이 있을 때: ∫_0^∞ e^{-x^2} dx = √π/2
+val, err = integrate.quad(lambda x: np.exp(-x**2), 0, np.inf)
+print(f&quot;quad   = {val:.8f}  (참값 {np.sqrt(np.pi)/2:.8f}), 오차&lt;{err:.1e}&quot;)
+
+# 2) 데이터 점만 있을 때 (함수식 없음)
+x = np.linspace(0, np.pi, 21)
+y = np.sin(x)                       # ∫_0^π sin x dx = 2
+print(f&quot;trapezoid = {integrate.trapezoid(y, x):.6f}&quot;)
+print(f&quot;simpson   = {integrate.simpson(y, x):.6f}  (참값 2)&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>quad</code>는 적응형 구적법으로 무한구간(np.inf)·특이점도 처리, 추정오차도 함께 반환</li>
+<li>데이터 점만 있으면 <code>trapezoid</code>(사다리꼴) 또는 <code>simpson</code>(2차 보간) 사용</li>
+<li>Simpson 법칙이 같은 점 수에서 사다리꼴보다 정밀 — 참값 2에 더 근접</li>
+<li>함수식 유무가 quad와 샘플 적분을 가르는 핵심 기준</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 발산·진동이 심한 적분은 <code>quad(..., limit=..., points=[특이점])</code>로 정밀도 향상</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-stat">미분방정식 — solve_ivp(감염 SIR 모델)</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>ODE 정의</span>
+<span class="step"><span class="step-num">2</span>초기조건</span>
+<span class="step"><span class="step-num">3</span>solve_ivp 적분</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy.integrate import solve_ivp
+import numpy as np
+
+# SIR 전염병 모델: S(취약)-&gt;I(감염)-&gt;R(회복)
+beta, gamma = 0.3, 0.1          # 감염률, 회복률
+def sir(t, y):
+    S, I, R = y
+    N = S + I + R
+    dS = -beta * S * I / N
+    dI = beta * S * I / N - gamma * I
+    dR = gamma * I
+    return [dS, dI, dR]
+
+y0 = [990, 10, 0]               # 초기: 취약990, 감염10
+sol = solve_ivp(sir, [0, 160], y0, t_eval=np.arange(0, 161, 20))
+
+print(f&quot;{&#x27;t&#x27;:&gt;4} {&#x27;S&#x27;:&gt;8} {&#x27;I&#x27;:&gt;8} {&#x27;R&#x27;:&gt;8}&quot;)
+for i, t in enumerate(sol.t):
+    print(f&quot;{t:&gt;4.0f} {sol.y[0][i]:&gt;8.1f} &quot;
+          f&quot;{sol.y[1][i]:&gt;8.1f} {sol.y[2][i]:&gt;8.1f}&quot;)
+print(f&quot;감염 정점 I = {sol.y[1].max():.0f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>solve_ivp(f, [t0,t1], y0)</code> — f(t,y)는 도함수 벡터, y0는 초기 상태벡터</li>
+<li><code>t_eval</code>로 해를 평가할 시점을 지정 → sol.t, sol.y로 결과 접근</li>
+<li>감염(I)이 증가→정점→감소하고 회복(R)이 누적되는 전형적 전염병 곡선 재현</li>
+<li>다변수 연립 ODE도 도함수를 리스트로 반환하면 그대로 처리</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 강성(stiff) 시스템에서 해가 발산·진동하면 <code>method='BDF'</code> 또는 <code>'Radau'</code></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sp" id="sp_linalg">
+<div class="section-head">
+  <div class="sec-num">06</div>
+  <div class="sec-info">
+    <span class="sec-name">scipy.linalg — 선형대수</span>
+    <span class="sec-badge">선형대수</span>
+  </div>
+</div>
+<input type="radio" name="t-sp_linalg" id="r-sp_linalg-overview" class="tab-radio" checked>
+<input type="radio" name="t-sp_linalg" id="r-sp_linalg-principles" class="tab-radio">
+<input type="radio" name="t-sp_linalg" id="r-sp_linalg-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sp_linalg-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sp_linalg-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sp_linalg-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sp_linalg-overview">
+<p class="ds-desc">연립방정식·역행렬·고유값·행렬분해(LU·QR·SVD·Cholesky). numpy.linalg보다 기능이 풍부.</p>
+<div class="meta-chips"><span class="meta-chip">solve</span><span class="meta-chip">eig</span><span class="meta-chip">svd</span><span class="meta-chip">분해</span><span class="meta-chip cat-sp">선형대수</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>solve(A, b)</code></td><td class="type-cell">array</td><td>연립방정식 Ax=b (역행렬보다 빠르고 안정)</td></tr><tr><td><code>inv(A)</code></td><td class="type-cell">array</td><td>역행렬(가급적 solve 사용 권장)</td></tr><tr><td><code>eig / eigh(A)</code></td><td class="type-cell">(값, 벡터)</td><td>고유값분해(eigh=대칭행렬 전용)</td></tr><tr><td><code>svd(A)</code></td><td class="type-cell">(U, s, Vt)</td><td>특이값분해(차원축소·의사역행렬)</td></tr><tr><td><code>lu / cholesky / qr</code></td><td class="type-cell">분해 행렬</td><td>LU·Cholesky·QR 분해</td></tr><tr><td><code>norm / det</code></td><td class="type-cell">float</td><td>노름·행렬식</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sp_linalg-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">solve > inv</span><span class="pr-val">Ax=b는 inv(A)@b보다 solve(A,b)가 빠르고 수치 안정</span></div><div class="principle-item"><span class="pr-key">eigh 활용</span><span class="pr-val">대칭/공분산 행렬은 eigh가 빠르고 실수 고유값 보장</span></div><div class="principle-item"><span class="pr-key">SVD = PCA</span><span class="pr-val">공분산 SVD의 특이값²이 분산 → 차원축소 근간</span></div><div class="principle-item"><span class="pr-key">조건수</span><span class="pr-val">cond(A)가 크면 해가 불안정(ill-conditioned)</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sp_linalg-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sp">연립방정식·고유값 — solve·eigh</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>Ax=b 풀기</span>
+<span class="step"><span class="step-num">2</span>검산</span>
+<span class="step"><span class="step-num">3</span>고유값분해</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy import linalg
+import numpy as np
+
+# 3x3 연립방정식 Ax = b
+A = np.array([[3, 2, -1],
+              [2, -2, 4],
+              [-1, 0.5, -1]])
+b = np.array([1, -2, 0])
+
+x = linalg.solve(A, b)
+print(&quot;해 x =&quot;, np.round(x, 4))
+print(&quot;검산 Ax-b =&quot;, np.round(A @ x - b, 10))  # ~0
+
+# 대칭행렬 고유값분해 (공분산 행렬류)
+S = np.array([[4, 2], [2, 3]])
+vals, vecs = linalg.eigh(S)        # eigh: 대칭 전용, 오름차순
+print(&quot;고유값 =&quot;, np.round(vals, 4))
+print(&quot;고유벡터(열) =\n&quot;, np.round(vecs, 4))
+print(&quot;조건수 cond(A) =&quot;, round(np.linalg.cond(A), 2))</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>solve(A,b)</code>가 역행렬 계산보다 빠르고 수치적으로 안정적 — 검산 Ax−b≈0</li>
+<li><code>eigh</code>는 대칭행렬 전용으로 실수 고유값을 오름차순 정렬해 반환</li>
+<li>고유벡터는 행렬의 '주축' 방향 → PCA의 주성분 방향과 동일한 개념</li>
+<li>조건수(cond)가 크면 입력의 작은 변화가 해를 크게 흔듦(불안정)</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 비대칭 행렬은 <code>eig</code>(복소 고유값 가능), 대칭/공분산은 항상 <code>eigh</code></div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-stat">특이값분해(SVD) — 차원축소·근사</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>SVD 분해</span>
+<span class="step"><span class="step-num">2</span>특이값=정보량</span>
+<span class="step"><span class="step-num">3</span>저랭크 근사</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy import linalg
+import numpy as np
+
+np.random.seed(0)
+# 노이즈가 섞인 사실상 랭크2 행렬
+base = np.random.rand(6, 2) @ np.random.rand(2, 5)
+A = base + 0.01 * np.random.randn(6, 5)
+
+U, s, Vt = linalg.svd(A, full_matrices=False)
+print(&quot;특이값 s =&quot;, np.round(s, 3))
+# 설명 분산 비율 (특이값 제곱 비중)
+ratio = s**2 / np.sum(s**2)
+print(&quot;정보 비중 =&quot;, np.round(ratio, 3))
+
+# 상위 2개 성분만으로 행렬 복원 (저랭크 근사)
+k = 2
+A_approx = U[:, :k] @ np.diag(s[:k]) @ Vt[:k, :]
+err = linalg.norm(A - A_approx) / linalg.norm(A)
+print(f&quot;rank-{k} 근사 상대오차 = {err:.4f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>SVD는 A = U·Σ·Vᵀ로 분해 — 특이값 s가 각 성분이 담은 '정보량' 크기</li>
+<li>특이값 제곱 비중이 곧 설명 분산 비율 → 상위 2개가 대부분을 차지(사실상 랭크2)</li>
+<li>상위 k개 성분만 남겨 행렬을 복원하면 노이즈를 버린 저랭크 근사(압축·잡음제거)</li>
+<li>이 원리가 PCA·LSA(잠재의미분석)·추천시스템의 수학적 기반</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> <code>full_matrices=False</code>로 economy SVD를 쓰면 큰 행렬에서 메모리·속도 이득</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sp" id="sp_signal">
+<div class="section-head">
+  <div class="sec-num">07</div>
+  <div class="sec-info">
+    <span class="sec-name">scipy.signal — 신호처리</span>
+    <span class="sec-badge">신호처리</span>
+  </div>
+</div>
+<input type="radio" name="t-sp_signal" id="r-sp_signal-overview" class="tab-radio" checked>
+<input type="radio" name="t-sp_signal" id="r-sp_signal-principles" class="tab-radio">
+<input type="radio" name="t-sp_signal" id="r-sp_signal-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sp_signal-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sp_signal-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sp_signal-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sp_signal-overview">
+<p class="ds-desc">디지털 필터 설계·적용, 피크 탐지, 합성곱, 스펙트럼 추정. 센서·시계열·음성 데이터 전처리.</p>
+<div class="meta-chips"><span class="meta-chip">필터</span><span class="meta-chip">find_peaks</span><span class="meta-chip">스펙트럼</span><span class="meta-chip cat-sp">신호처리</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>butter(N, Wn)</code></td><td class="type-cell">(b, a)</td><td>버터워스 필터 계수 설계</td></tr><tr><td><code>filtfilt(b, a, x)</code></td><td class="type-cell">array</td><td>위상지연 없는 양방향 필터링</td></tr><tr><td><code>find_peaks(x, ...)</code></td><td class="type-cell">(idx, prop)</td><td>피크 위치·속성 탐지</td></tr><tr><td><code>savgol_filter(x, w, p)</code></td><td class="type-cell">array</td><td>Savitzky-Golay 평활</td></tr><tr><td><code>periodogram / welch</code></td><td class="type-cell">(f, Pxx)</td><td>주파수별 파워스펙트럼</td></tr><tr><td><code>detrend(x)</code></td><td class="type-cell">array</td><td>추세 제거</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sp_signal-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">filtfilt 장점</span><span class="pr-val">정·역 2회 필터로 위상지연 0 — 시계열 시점 보존</span></div><div class="principle-item"><span class="pr-key">Nyquist 정규화</span><span class="pr-val">Wn은 0~1(=Nyquist=fs/2 기준 비율)</span></div><div class="principle-item"><span class="pr-key">find_peaks 옵션</span><span class="pr-val">height·distance·prominence로 가짜 피크 제거</span></div><div class="principle-item"><span class="pr-key">Welch</span><span class="pr-val">periodogram보다 분산이 작은 안정적 스펙트럼</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sp_signal-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sp">저역통과 필터 — butter·filtfilt</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>노이즈 신호</span>
+<span class="step"><span class="step-num">2</span>필터 설계</span>
+<span class="step"><span class="step-num">3</span>filtfilt 적용</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy import signal
+import numpy as np
+
+fs = 200.0                          # 샘플링 주파수 200Hz
+t = np.arange(0, 2, 1/fs)
+clean = np.sin(2*np.pi*3*t)         # 3Hz 신호
+noise = 0.6*np.sin(2*np.pi*50*t)    # 50Hz 잡음
+x = clean + noise + 0.1*np.random.randn(len(t))
+
+# 10Hz 저역통과 버터워스 필터 (50Hz 잡음 제거)
+cutoff = 10
+b, a = signal.butter(N=4, Wn=cutoff/(fs/2), btype=&quot;low&quot;)
+y = signal.filtfilt(b, a, x)        # 양방향 -&gt; 위상지연 0
+
+rmse_before = np.sqrt(np.mean((x - clean)**2))
+rmse_after  = np.sqrt(np.mean((y - clean)**2))
+print(f&quot;필터 전 RMSE = {rmse_before:.3f}&quot;)
+print(f&quot;필터 후 RMSE = {rmse_after:.3f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>butter</code>로 필터 계수 (b,a)를 설계, <code>filtfilt</code>로 적용</li>
+<li>차단주파수 Wn은 Nyquist(fs/2)로 정규화 — 10Hz면 <code>10/(fs/2)</code></li>
+<li><code>filtfilt</code>는 정·역방향 2회 필터링해 위상지연이 0 → 피크 시점이 안 밀림</li>
+<li>50Hz 잡음 제거 후 RMSE가 크게 감소 → 3Hz 본신호 복원</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 실시간(인과) 처리가 필요하면 위상지연이 있더라도 <code>lfilter</code>를 사용</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-stat">피크 탐지 — find_peaks(심박·계측)</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>신호 생성</span>
+<span class="step"><span class="step-num">2</span>find_peaks</span>
+<span class="step"><span class="step-num">3</span>조건 필터링</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy import signal
+import numpy as np
+
+t = np.linspace(0, 10, 1000)
+# 진폭이 변하는 펄스열 + 잡음
+x = (np.sin(2*np.pi*1.2*t) * (1 + 0.3*np.sin(2*np.pi*0.2*t))
+     + 0.1*np.random.randn(1000))
+
+# height: 최소 높이, distance: 최소 간격, prominence: 돌출도
+peaks, props = signal.find_peaks(x, height=0.5,
+                                 distance=20, prominence=0.3)
+print(f&quot;탐지된 피크 수 = {len(peaks)}&quot;)
+print(&quot;피크 시각 =&quot;, np.round(t[peaks][:5], 2), &quot;...&quot;)
+print(&quot;피크 높이 =&quot;, np.round(props[&quot;peak_heights&quot;][:5], 2))
+
+# 평균 주기 -&gt; 주파수 추정
+periods = np.diff(t[peaks])
+print(f&quot;평균 주기 = {periods.mean():.3f}s &quot;
+      f&quot;-&gt; {1/periods.mean():.2f} Hz&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>find_peaks</code>는 국소 최대점의 인덱스와 속성(높이 등)을 반환</li>
+<li><code>height·distance·prominence</code> 조건으로 잡음에 의한 가짜 피크를 걸러냄</li>
+<li>prominence(돌출도)는 주변 대비 얼마나 두드러지는지 — 잡음 제거에 가장 효과적</li>
+<li>피크 간격 평균의 역수로 주기 신호의 주파수(예: 심박수)를 추정</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 골(최소점)을 찾으려면 신호를 뒤집어 <code>find_peaks(-x)</code></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sp" id="sp_spatial">
+<div class="section-head">
+  <div class="sec-num">08</div>
+  <div class="sec-info">
+    <span class="sec-name">scipy.spatial — 공간·거리</span>
+    <span class="sec-badge">공간 자료구조</span>
+  </div>
+</div>
+<input type="radio" name="t-sp_spatial" id="r-sp_spatial-overview" class="tab-radio" checked>
+<input type="radio" name="t-sp_spatial" id="r-sp_spatial-principles" class="tab-radio">
+<input type="radio" name="t-sp_spatial" id="r-sp_spatial-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sp_spatial-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sp_spatial-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sp_spatial-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sp_spatial-overview">
+<p class="ds-desc">거리 계산, KD-Tree 최근접 탐색, 볼록껍질·보로노이·들로네 삼각분할. KNN·군집·기하 알고리즘의 토대.</p>
+<div class="meta-chips"><span class="meta-chip">거리행렬</span><span class="meta-chip">KDTree</span><span class="meta-chip">ConvexHull</span><span class="meta-chip cat-sp">공간 자료구조</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>distance.cdist(A, B)</code></td><td class="type-cell">array</td><td>두 집합 간 전체 거리행렬</td></tr><tr><td><code>distance.pdist(X)</code></td><td class="type-cell">array</td><td>한 집합 내 쌍거리(압축형)</td></tr><tr><td><code>KDTree(X)</code></td><td class="type-cell">객체</td><td>최근접 이웃 빠른 탐색 트리</td></tr><tr><td><code>.query(pt, k)</code></td><td class="type-cell">(거리, idx)</td><td>k개 최근접 이웃 질의</td></tr><tr><td><code>ConvexHull(pts)</code></td><td class="type-cell">객체</td><td>볼록껍질(꼭짓점·면적·부피)</td></tr><tr><td><code>Voronoi / Delaunay</code></td><td class="type-cell">객체</td><td>보로노이 다이어그램·삼각분할</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sp_spatial-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">거리 metric</span><span class="pr-val">euclidean·cityblock·cosine·mahalanobis 등 선택</span></div><div class="principle-item"><span class="pr-key">KDTree 효율</span><span class="pr-val">O(log n) 탐색 — 무차별 비교보다 대량 데이터에 유리</span></div><div class="principle-item"><span class="pr-key">squareform</span><span class="pr-val">pdist 압축형↔정방행렬 상호 변환</span></div><div class="principle-item"><span class="pr-key">ConvexHull</span><span class="pr-val">외곽선·면적·이상치 경계 파악에 활용</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sp_spatial-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sp">거리행렬·최근접 이웃 — cdist·KDTree</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>거리행렬</span>
+<span class="step"><span class="step-num">2</span>KDTree 구축</span>
+<span class="step"><span class="step-num">3</span>k-NN 질의</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy.spatial import distance, KDTree
+import numpy as np
+
+np.random.seed(0)
+pts = np.random.rand(8, 2)
+query = np.array([0.5, 0.5])
+
+# 1) 한 점과 모든 점의 거리 (여러 metric)
+d_euc = distance.cdist([query], pts, metric=&quot;euclidean&quot;)[0]
+d_cos = distance.cdist([query], pts, metric=&quot;cosine&quot;)[0]
+print(&quot;최근접(유클리드) idx =&quot;, d_euc.argmin())
+
+# 2) KDTree로 k=3 최근접 이웃 (대량 데이터에 효율적)
+tree = KDTree(pts)
+dist_k, idx_k = tree.query(query, k=3)
+print(&quot;3-NN 인덱스 =&quot;, idx_k)
+print(&quot;3-NN 거리  =&quot;, np.round(dist_k, 4))
+
+# 반경 0.3 내 모든 점
+near = tree.query_ball_point(query, r=0.3)
+print(&quot;반경 0.3 내 점 개수 =&quot;, len(near))</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>cdist</code>는 두 점집합 간 모든 쌍의 거리행렬 — metric을 cosine·mahalanobis 등으로 교체 가능</li>
+<li><code>KDTree.query(pt, k)</code>로 k개 최근접 이웃을 O(log n)에 탐색(KNN의 내부 엔진)</li>
+<li><code>query_ball_point</code>로 반경 내 모든 점을 찾음(DBSCAN·반경 검색)</li>
+<li>무차별 거리 비교 대비 대량 점에서 속도 우위 — 공간 인덱싱의 핵심</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 한 집합 내부의 모든 쌍거리는 <code>pdist</code>+<code>squareform</code> 조합이 메모리 효율적</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-viz">볼록껍질 — ConvexHull(면적·외곽선)</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>점 생성</span>
+<span class="step"><span class="step-num">2</span>ConvexHull</span>
+<span class="step"><span class="step-num">3</span>면적·꼭짓점</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy.spatial import ConvexHull
+import numpy as np
+
+np.random.seed(1)
+pts = np.random.rand(30, 2)
+hull = ConvexHull(pts)
+
+print(&quot;껍질 꼭짓점 인덱스 =&quot;, hull.vertices)
+print(f&quot;껍질 둘레(perimeter) = {hull.area:.4f}&quot;)   # 2D에서 area=둘레
+print(f&quot;껍질 면적(volume)    = {hull.volume:.4f}&quot;)  # 2D에서 volume=면적
+print(f&quot;전체 {len(pts)}점 중 외곽 {len(hull.vertices)}점이 경계 형성&quot;)
+
+# 새 점이 껍질 내부인지 판정
+from scipy.spatial import Delaunay
+tri = Delaunay(pts)
+test = np.array([[0.5, 0.5], [1.5, 1.5]])
+print(&quot;내부 여부:&quot;, tri.find_simplex(test) &gt;= 0)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>ConvexHull.vertices</code>는 외곽을 이루는 점들의 인덱스(반시계 방향)</li>
+<li>2D에서 <code>.area</code>는 둘레, <code>.volume</code>은 면적을 의미(차원에 따라 의미가 바뀜)</li>
+<li>전체 점 중 소수만 경계를 형성 → 데이터의 외곽·범위 파악에 활용</li>
+<li><code>Delaunay.find_simplex(pt)≥0</code>으로 임의 점이 껍질 내부인지 판정</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 이상치 탐지에서 '볼록껍질 위의 점'을 후보로 보거나, 영역 포함 여부 판정에 활용</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sp" id="sp_fft">
+<div class="section-head">
+  <div class="sec-num">09</div>
+  <div class="sec-info">
+    <span class="sec-name">scipy.fft — 푸리에 변환</span>
+    <span class="sec-badge">주파수 분석</span>
+  </div>
+</div>
+<input type="radio" name="t-sp_fft" id="r-sp_fft-overview" class="tab-radio" checked>
+<input type="radio" name="t-sp_fft" id="r-sp_fft-principles" class="tab-radio">
+<input type="radio" name="t-sp_fft" id="r-sp_fft-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sp_fft-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sp_fft-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sp_fft-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sp_fft-overview">
+<p class="ds-desc">고속 푸리에 변환(FFT)으로 신호를 주파수 성분으로 분해. 주기 탐지·필터링·스펙트럼 분석.</p>
+<div class="meta-chips"><span class="meta-chip">fft</span><span class="meta-chip">주파수</span><span class="meta-chip">주기 탐지</span><span class="meta-chip cat-sp">주파수 분석</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>fft(x)</code></td><td class="type-cell">복소 array</td><td>1D 이산 푸리에 변환</td></tr><tr><td><code>ifft(X)</code></td><td class="type-cell">복소 array</td><td>역변환(주파수→시간)</td></tr><tr><td><code>fftfreq(n, d)</code></td><td class="type-cell">array</td><td>각 성분의 주파수 축</td></tr><tr><td><code>rfft / rfftfreq</code></td><td class="type-cell">array</td><td>실수 신호 전용(절반만, 빠름)</td></tr><tr><td><code>fft2 / fftn</code></td><td class="type-cell">array</td><td>2D·N차원 FFT(이미지 등)</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sp_fft-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">주파수 해상도</span><span class="pr-val">df = fs/N — 길수록 세밀, 짧으면 거침</span></div><div class="principle-item"><span class="pr-key">진폭 정규화</span><span class="pr-val">|FFT|를 N으로 나누고 단측이면 ×2</span></div><div class="principle-item"><span class="pr-key">rfft 활용</span><span class="pr-val">실수 신호는 rfft로 절반 계산(메모리·속도)</span></div><div class="principle-item"><span class="pr-key">Nyquist</span><span class="pr-val">fs/2 이상 주파수는 표현 불가(에일리어싱)</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sp_fft-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sp">주파수 성분 분해 — 숨은 주기 찾기</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>합성 신호</span>
+<span class="step"><span class="step-num">2</span>rfft</span>
+<span class="step"><span class="step-num">3</span>스펙트럼 피크</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy.fft import rfft, rfftfreq
+import numpy as np
+
+fs = 500                            # 샘플링 500Hz
+t = np.arange(0, 1, 1/fs)
+# 50Hz + 120Hz 두 성분 + 잡음
+x = (1.0*np.sin(2*np.pi*50*t)
+     + 0.5*np.sin(2*np.pi*120*t)
+     + 0.2*np.random.randn(len(t)))
+
+X = rfft(x)                         # 실수 신호 -&gt; rfft
+freq = rfftfreq(len(t), d=1/fs)     # 주파수 축
+amp = np.abs(X) / len(t) * 2        # 단측 진폭 정규화
+
+# 상위 2개 주파수 피크
+top = np.argsort(amp)[-2:][::-1]
+for i in top:
+    print(f&quot;주파수 {freq[i]:6.1f} Hz  진폭 {amp[i]:.3f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>rfft</code>는 실수 신호를 주파수 성분(복소수)으로 분해 — 시간 도메인→주파수 도메인</li>
+<li><code>rfftfreq(N, d=1/fs)</code>가 각 FFT 성분에 대응하는 실제 주파수(Hz)를 제공</li>
+<li>진폭은 <code>|X|/N×2</code>로 정규화(단측 스펙트럼) → 50Hz·120Hz 성분이 피크로 명확히 분리</li>
+<li>잡음에 묻힌 주기 성분을 정량적으로 추출 — 주기 탐지의 표준 기법</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> <code>scipy.signal.welch</code>는 구간 평균으로 잡음에 강한 파워스펙트럼을 제공</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sp" id="sp_cluster">
+<div class="section-head">
+  <div class="sec-num">10</div>
+  <div class="sec-info">
+    <span class="sec-name">scipy.cluster — 계층 군집</span>
+    <span class="sec-badge">계층적 군집화</span>
+  </div>
+</div>
+<input type="radio" name="t-sp_cluster" id="r-sp_cluster-overview" class="tab-radio" checked>
+<input type="radio" name="t-sp_cluster" id="r-sp_cluster-principles" class="tab-radio">
+<input type="radio" name="t-sp_cluster" id="r-sp_cluster-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sp_cluster-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sp_cluster-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sp_cluster-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sp_cluster-overview">
+<p class="ds-desc">계층적(병합) 군집화와 덴드로그램. 군집 수를 미리 정하지 않고 거리 기반으로 트리를 형성.</p>
+<div class="meta-chips"><span class="meta-chip">linkage</span><span class="meta-chip">dendrogram</span><span class="meta-chip">fcluster</span><span class="meta-chip cat-sp">계층적 군집화</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>hierarchy.linkage(X, method)</code></td><td class="type-cell">array</td><td>병합 군집 트리(연결행렬)</td></tr><tr><td><code>dendrogram(Z)</code></td><td class="type-cell">dict</td><td>트리 시각화 데이터</td></tr><tr><td><code>fcluster(Z, t, criterion)</code></td><td class="type-cell">array</td><td>거리/개수 기준 군집 할당</td></tr><tr><td><code>cophenet(Z, pdist)</code></td><td class="type-cell">(c, ...)</td><td>코페네틱 상관(군집 충실도)</td></tr><tr><td><code>vq.kmeans2(X, k)</code></td><td class="type-cell">(중심, 라벨)</td><td>K-means 군집화</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sp_cluster-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">연결법(method)</span><span class="pr-val">ward(분산최소)·average·complete·single 선택</span></div><div class="principle-item"><span class="pr-key">ward 권장</span><span class="pr-val">구형 군집엔 ward가 가장 안정적인 결과</span></div><div class="principle-item"><span class="pr-key">군집 수 결정</span><span class="pr-val">덴드로그램의 큰 거리 갭에서 자르기</span></div><div class="principle-item"><span class="pr-key">코페네틱</span><span class="pr-val">c가 1에 가까울수록 트리가 원거리를 잘 보존</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sp_cluster-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sp">계층 군집 — linkage·fcluster</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>연결행렬</span>
+<span class="step"><span class="step-num">2</span>군집 자르기</span>
+<span class="step"><span class="step-num">3</span>충실도 평가</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy.cluster import hierarchy
+from scipy.spatial.distance import pdist
+import numpy as np
+
+np.random.seed(0)
+# 3개 덩어리 데이터
+X = np.vstack([np.random.randn(15, 2) + [0, 0],
+               np.random.randn(15, 2) + [6, 6],
+               np.random.randn(15, 2) + [6, 0]])
+
+# Ward 연결법으로 계층 트리 생성
+Z = hierarchy.linkage(X, method=&quot;ward&quot;)
+
+# (a) 군집 3개로 자르기
+labels3 = hierarchy.fcluster(Z, t=3, criterion=&quot;maxclust&quot;)
+print(&quot;군집 크기:&quot;, np.bincount(labels3)[1:])
+
+# (b) 거리 임계값 기준으로 자르기
+labels_d = hierarchy.fcluster(Z, t=10, criterion=&quot;distance&quot;)
+print(&quot;거리&lt;10 기준 군집 수:&quot;, labels_d.max())
+
+# 코페네틱 상관 (트리가 원거리를 얼마나 보존하는가)
+c, _ = hierarchy.cophenet(Z, pdist(X))
+print(f&quot;코페네틱 상관 = {c:.4f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>linkage</code>는 점들을 거리 순으로 병합한 트리(연결행렬 Z)를 반환</li>
+<li><code>fcluster</code>로 군집 수(maxclust) 또는 거리 임계값(distance) 기준으로 라벨 부여</li>
+<li>K-means와 달리 군집 수를 사전에 정하지 않고 트리를 잘라 결정 가능</li>
+<li>코페네틱 상관이 1에 가까우면(여기 ≈0.9+) 트리가 실제 거리구조를 잘 반영</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 덴드로그램에서 세로 간격(병합 거리)이 가장 크게 벌어지는 높이에서 자르는 것이 자연스러운 군집 수</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sp" id="sp_sparse">
+<div class="section-head">
+  <div class="sec-num">11</div>
+  <div class="sec-info">
+    <span class="sec-name">scipy.sparse — 희소행렬</span>
+    <span class="sec-badge">희소행렬</span>
+  </div>
+</div>
+<input type="radio" name="t-sp_sparse" id="r-sp_sparse-overview" class="tab-radio" checked>
+<input type="radio" name="t-sp_sparse" id="r-sp_sparse-principles" class="tab-radio">
+<input type="radio" name="t-sp_sparse" id="r-sp_sparse-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sp_sparse-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sp_sparse-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sp_sparse-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sp_sparse-overview">
+<p class="ds-desc">대부분이 0인 행렬을 메모리 효율적으로 저장·연산. TF-IDF·추천·그래프 인접행렬의 필수 도구.</p>
+<div class="meta-chips"><span class="meta-chip">CSR/CSC</span><span class="meta-chip">메모리 절감</span><span class="meta-chip">선형대수</span><span class="meta-chip cat-sp">희소행렬</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>csr_matrix(A)</code></td><td class="type-cell">희소행렬</td><td>행 단위 압축(행 연산·곱 빠름)</td></tr><tr><td><code>csc_matrix(A)</code></td><td class="type-cell">희소행렬</td><td>열 단위 압축(열 슬라이싱)</td></tr><tr><td><code>coo_matrix((v,(r,c)))</code></td><td class="type-cell">희소행렬</td><td>좌표 형식(생성에 편리)</td></tr><tr><td><code>.toarray() / .nnz</code></td><td class="type-cell">array / int</td><td>밀집 변환 / 비영 원소 수</td></tr><tr><td><code>sparse.linalg.spsolve</code></td><td class="type-cell">array</td><td>희소 연립방정식</td></tr><tr><td><code>hstack / vstack</code></td><td class="type-cell">희소행렬</td><td>희소행렬 결합</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sp_sparse-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">형식 선택</span><span class="pr-val">행 연산·행렬곱은 CSR, 열 연산은 CSC, 생성은 COO</span></div><div class="principle-item"><span class="pr-key">메모리 비교</span><span class="pr-val">비영비율 낮을수록 절감 폭 큼(nnz만 저장)</span></div><div class="principle-item"><span class="pr-key">밀집 변환 주의</span><span class="pr-val">toarray()는 메모리 폭발 위험 — 큰 행렬엔 금물</span></div><div class="principle-item"><span class="pr-key">전용 선형대수</span><span class="pr-val">sparse.linalg로 희소 전용 solve·eigs 사용</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sp_sparse-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sp">희소행렬 생성·연산·메모리 비교</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>COO로 생성</span>
+<span class="step"><span class="step-num">2</span>CSR 변환</span>
+<span class="step"><span class="step-num">3</span>메모리·연산</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from scipy import sparse
+import numpy as np
+
+# 1000x1000 행렬에 비영 원소 0.2%만 존재
+n = 1000
+rng = np.random.default_rng(0)
+rows = rng.integers(0, n, 2000)
+cols = rng.integers(0, n, 2000)
+vals = rng.random(2000)
+
+# COO로 생성 후 CSR로 변환 (연산 효율)
+A = sparse.coo_matrix((vals, (rows, cols)), shape=(n, n)).tocsr()
+print(f&quot;비영 원소 nnz = {A.nnz}&quot;)
+print(f&quot;밀도(density) = {A.nnz/(n*n):.4%}&quot;)
+
+# 메모리 비교
+dense_mb = n*n*8 / 1e6
+sparse_mb = (A.data.nbytes + A.indices.nbytes + A.indptr.nbytes)/1e6
+print(f&quot;밀집 {dense_mb:.1f}MB  vs  희소 {sparse_mb:.3f}MB&quot;)
+
+# 희소 행렬-벡터 곱 (밀집 변환 없이)
+x = rng.random(n)
+y = A @ x
+print(&quot;Ax 결과 shape:&quot;, y.shape)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>희소행렬은 비영 원소(nnz)와 그 위치만 저장 → 밀도 0.2%에서 메모리 수백 배 절감</li>
+<li><code>COO</code>는 (값, (행,열)) 좌표로 생성이 직관적, 연산 전 <code>CSR</code>로 변환</li>
+<li>행렬-벡터 곱 <code>A @ x</code> 등 연산은 밀집 변환 없이 희소 형태로 직접 수행</li>
+<li>TF-IDF 문서-단어 행렬, 그래프 인접행렬, 원-핫 인코딩 결과가 대표적 희소행렬</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> <code>.toarray()</code>는 큰 행렬에서 메모리 폭발 위험 — 디버깅 시 작은 부분만 변환</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<div class="cat-separator"><div class="cat-sep-line"></div><span class="cat-sep-label cat-sep-sm">📈 statsmodels — 통계 모델링·계량경제</span><div class="cat-sep-line"></div></div>
+
+<section class="section cat-sm" id="sm_ols">
+<div class="section-head">
+  <div class="sec-num">12</div>
+  <div class="sec-info">
+    <span class="sec-name">statsmodels — OLS 회귀</span>
+    <span class="sec-badge">선형회귀</span>
+  </div>
+</div>
+<input type="radio" name="t-sm_ols" id="r-sm_ols-overview" class="tab-radio" checked>
+<input type="radio" name="t-sm_ols" id="r-sm_ols-principles" class="tab-radio">
+<input type="radio" name="t-sm_ols" id="r-sm_ols-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sm_ols-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sm_ols-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sm_ols-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sm_ols-overview">
+<p class="ds-desc">최소제곱 선형회귀. summary()로 계수·p값·R²·신뢰구간을 통계학적으로 완전하게 제공(sklearn과 대비).</p>
+<div class="meta-chips"><span class="meta-chip">OLS</span><span class="meta-chip">formula API</span><span class="meta-chip">summary()</span><span class="meta-chip cat-sm">선형회귀</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>sm.OLS(y, X).fit()</code></td><td class="type-cell">결과객체</td><td>행렬 기반 OLS (상수항 직접 추가)</td></tr><tr><td><code>smf.ols(&#x27;y~x1+x2&#x27;, df)</code></td><td class="type-cell">결과객체</td><td>R 스타일 수식 API(상수 자동)</td></tr><tr><td><code>.summary()</code></td><td class="type-cell">표</td><td>계수·표준오차·t·p·R²·F 종합</td></tr><tr><td><code>.params / .pvalues</code></td><td class="type-cell">Series</td><td>추정 계수 / 각 p-value</td></tr><tr><td><code>.conf_int()</code></td><td class="type-cell">DataFrame</td><td>계수 신뢰구간</td></tr><tr><td><code>.predict(new)</code></td><td class="type-cell">array</td><td>예측(+ get_prediction은 구간)</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sm_ols-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">상수항</span><span class="pr-val">sm.OLS는 add_constant 필요, smf.ols는 자동 포함</span></div><div class="principle-item"><span class="pr-key">R² vs 수정R²</span><span class="pr-val">변수 추가 시 R²는 무조건↑, 수정R²는 페널티</span></div><div class="principle-item"><span class="pr-key">계수 해석</span><span class="pr-val">다른 변수 고정 시 x 1단위↑당 y 변화량</span></div><div class="principle-item"><span class="pr-key">p-value</span><span class="pr-val">p<0.05면 해당 변수가 통계적으로 유의</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sm_ols-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sm">다중회귀 — formula API·summary 해석</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>데이터</span>
+<span class="step"><span class="step-num">2</span>수식 적합</span>
+<span class="step"><span class="step-num">3</span>계수·유의성</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">import statsmodels.formula.api as smf
+import numpy as np, pandas as pd
+
+np.random.seed(0)
+n = 200
+df = pd.DataFrame({
+    &quot;tv&quot;:    np.random.uniform(0, 100, n),
+    &quot;radio&quot;: np.random.uniform(0, 50, n),
+})
+# 실제 관계: sales = 3 + 0.45*tv + 0.20*radio + noise
+df[&quot;sales&quot;] = 3 + 0.45*df.tv + 0.20*df.radio + np.random.randn(n)*3
+
+model = smf.ols(&quot;sales ~ tv + radio&quot;, data=df).fit()
+
+print(model.params)                  # 추정 계수
+print(&quot;R^2 =&quot;, round(model.rsquared, 4),
+      &quot;| 수정 R^2 =&quot;, round(model.rsquared_adj, 4))
+print(&quot;\np-values:&quot;)
+print(model.pvalues.round(5))
+print(&quot;\ntv 계수 95% 신뢰구간:&quot;)
+print(model.conf_int().loc[&quot;tv&quot;].round(4).tolist())</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>smf.ols('y ~ x1 + x2', df)</code>는 R 스타일 수식 — 상수항(Intercept)이 자동 포함</li>
+<li>추정 계수가 참값(절편 3, tv 0.45, radio 0.20)에 근접 → OLS 불편추정 확인</li>
+<li>p-value<0.05면 해당 변수가 통계적으로 유의 — sklearn은 제공하지 않는 추론 정보</li>
+<li>수정 R²는 무의미한 변수 추가에 페널티를 줘 모델 비교의 공정한 기준</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 범주형은 <code>C(범주변수)</code>, 교호작용은 <code>x1:x2</code> 또는 <code>x1*x2</code>로 수식에 표현</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-stat">예측 구간 — get_prediction</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>모델 적합</span>
+<span class="step"><span class="step-num">2</span>신규 입력</span>
+<span class="step"><span class="step-num">3</span>신뢰·예측구간</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">import statsmodels.formula.api as smf
+import numpy as np, pandas as pd
+
+np.random.seed(1)
+df = pd.DataFrame({&quot;x&quot;: np.linspace(0, 10, 50)})
+df[&quot;y&quot;] = 2 + 1.5*df.x + np.random.randn(50)*1.5
+model = smf.ols(&quot;y ~ x&quot;, data=df).fit()
+
+new = pd.DataFrame({&quot;x&quot;: [3, 7]})
+pred = model.get_prediction(new).summary_frame(alpha=0.05)
+print(pred[[&quot;mean&quot;, &quot;mean_ci_lower&quot;, &quot;mean_ci_upper&quot;,
+            &quot;obs_ci_lower&quot;, &quot;obs_ci_upper&quot;]].round(3))</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>get_prediction().summary_frame()</code>는 점추정과 두 종류 구간을 함께 제공</li>
+<li><code>mean_ci</code>(신뢰구간)는 '평균 반응'의 불확실성 — 좁음</li>
+<li><code>obs_ci</code>(예측구간)는 '개별 관측치'의 불확실성 — 항상 더 넓음</li>
+<li>예측구간이 신뢰구간보다 넓은 이유: 개별값은 잔차 변동까지 포함하기 때문</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 신뢰구간은 '평균선이 어디쯤?', 예측구간은 '다음 한 점이 어디 떨어질까?'를 답한다</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sm" id="sm_diag">
+<div class="section-head">
+  <div class="sec-num">13</div>
+  <div class="sec-info">
+    <span class="sec-name">statsmodels — 회귀 진단</span>
+    <span class="sec-badge">회귀 진단</span>
+  </div>
+</div>
+<input type="radio" name="t-sm_diag" id="r-sm_diag-overview" class="tab-radio" checked>
+<input type="radio" name="t-sm_diag" id="r-sm_diag-principles" class="tab-radio">
+<input type="radio" name="t-sm_diag" id="r-sm_diag-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sm_diag-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sm_diag-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sm_diag-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sm_diag-overview">
+<p class="ds-desc">OLS 가정(선형성·등분산·정규성·독립성·다중공선성) 검증. 신뢰할 수 있는 추론의 전제 조건 점검.</p>
+<div class="meta-chips"><span class="meta-chip">VIF</span><span class="meta-chip">이분산</span><span class="meta-chip">정규성</span><span class="meta-chip">자기상관</span><span class="meta-chip cat-sm">회귀 진단</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>variance_inflation_factor</code></td><td class="type-cell">float</td><td>다중공선성 VIF(>10 위험)</td></tr><tr><td><code>het_breuschpagan</code></td><td class="type-cell">tuple</td><td>Breusch-Pagan 이분산 검정</td></tr><tr><td><code>het_white</code></td><td class="type-cell">tuple</td><td>White 이분산 검정</td></tr><tr><td><code>durbin_watson(resid)</code></td><td class="type-cell">float</td><td>잔차 자기상관(2≈무상관)</td></tr><tr><td><code>jarque_bera(resid)</code></td><td class="type-cell">tuple</td><td>잔차 정규성(왜도·첨도)</td></tr><tr><td><code>.get_influence()</code></td><td class="type-cell">객체</td><td>Cook's D·레버리지·이상치</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sm_diag-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">VIF>10</span><span class="pr-val">심각한 다중공선성 → 변수 제거·정규화 고려</span></div><div class="principle-item"><span class="pr-key">이분산</span><span class="pr-val">p<0.05면 등분산 위배 → 로버스트 표준오차(HC)</span></div><div class="principle-item"><span class="pr-key">DW≈2</span><span class="pr-val">0~4 범위, 2 근처면 자기상관 없음</span></div><div class="principle-item"><span class="pr-key">Cook's D</span><span class="pr-val">4/n 초과 관측치는 영향점 후보</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sm_diag-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sm">다중공선성 — VIF 계산</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>설계행렬</span>
+<span class="step"><span class="step-num">2</span>VIF 계산</span>
+<span class="step"><span class="step-num">3</span>판정</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+import numpy as np, pandas as pd
+
+np.random.seed(0)
+n = 200
+x1 = np.random.randn(n)
+x2 = x1 * 0.95 + np.random.randn(n)*0.1   # x1과 강한 상관
+x3 = np.random.randn(n)
+X = pd.DataFrame({&quot;x1&quot;: x1, &quot;x2&quot;: x2, &quot;x3&quot;: x3})
+X = sm.add_constant(X)
+
+vif = pd.DataFrame({
+    &quot;변수&quot;: X.columns,
+    &quot;VIF&quot;: [variance_inflation_factor(X.values, i)
+            for i in range(X.shape[1])]
+})
+print(vif.round(2).to_string(index=False))</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>VIF = 1/(1−Rᵢ²) — 변수 i를 나머지 변수로 회귀했을 때의 설명력 기반</li>
+<li>x1·x2는 강하게 상관되어 VIF가 매우 큼(>10) → 다중공선성 심각</li>
+<li>x3은 독립적이라 VIF≈1 → 문제없음</li>
+<li>VIF>10인 변수는 계수 해석이 불안정 → 제거하거나 Ridge/Lasso 정규화</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 상수항(const)의 VIF는 해석 대상이 아님 — 설명변수들의 VIF만 본다</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-stat">이분산·자기상관·정규성 종합 진단</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>모델 적합</span>
+<span class="step"><span class="step-num">2</span>3종 검정</span>
+<span class="step"><span class="step-num">3</span>잔차 정규성</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">import statsmodels.api as sm
+from statsmodels.stats.diagnostic import het_breuschpagan
+from statsmodels.stats.stattools import durbin_watson, jarque_bera
+import numpy as np
+
+np.random.seed(0)
+n = 200
+x = np.linspace(0, 10, n)
+# 분산이 x에 따라 커지는(이분산) 데이터
+y = 2 + 1.5*x + np.random.randn(n) * (0.5 + 0.4*x)
+X = sm.add_constant(x)
+model = sm.OLS(y, X).fit()
+
+# 이분산 검정 (Breusch-Pagan)
+bp_stat, bp_p, _, _ = het_breuschpagan(model.resid, model.model.exog)
+print(f&quot;Breusch-Pagan p = {bp_p:.4f}  -&gt; &quot;
+      f&quot;{&#x27;이분산(위배)&#x27; if bp_p&lt;0.05 else &#x27;등분산&#x27;}&quot;)
+
+# 자기상관 (Durbin-Watson)
+dw = durbin_watson(model.resid)
+print(f&quot;Durbin-Watson = {dw:.3f}  (2 근처면 무상관)&quot;)
+
+# 잔차 정규성 (Jarque-Bera)
+jb_stat, jb_p, skew, kurt = jarque_bera(model.resid)
+print(f&quot;Jarque-Bera p = {jb_p:.4f}, 왜도={skew:.2f}, 첨도={kurt:.2f}&quot;)
+
+# 이분산 시: 로버스트 표준오차로 재추정
+robust = model.get_robustcov_results(cov_type=&quot;HC3&quot;)
+print(&quot;HC3 로버스트 SE 적용 완료&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>Breusch-Pagan p<0.05 → 등분산 가정 위배(이분산) — 분산이 x에 따라 증가한 결과</li>
+<li>Durbin-Watson은 0~4 범위로 2 근처면 잔차 자기상관 없음(시계열에서 특히 중요)</li>
+<li>Jarque-Bera는 왜도·첨도로 잔차 정규성을 검정 → p>0.05면 정규성 만족</li>
+<li>이분산이 확인되면 <code>cov_type='HC3'</code> 로버스트 표준오차로 p값을 보정</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 이분산은 계수 추정은 그대로 두고 표준오차만 왜곡 → HC 로버스트 SE로 추론을 바로잡음</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sm" id="sm_glm">
+<div class="section-head">
+  <div class="sec-num">14</div>
+  <div class="sec-info">
+    <span class="sec-name">statsmodels — GLM</span>
+    <span class="sec-badge">일반화 선형모형</span>
+  </div>
+</div>
+<input type="radio" name="t-sm_glm" id="r-sm_glm-overview" class="tab-radio" checked>
+<input type="radio" name="t-sm_glm" id="r-sm_glm-principles" class="tab-radio">
+<input type="radio" name="t-sm_glm" id="r-sm_glm-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sm_glm-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sm_glm-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sm_glm-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sm_glm-overview">
+<p class="ds-desc">정규분포 가정을 넘어선 회귀. 링크함수+분포족으로 카운트(포아송)·비율·양수 연속(감마) 반응 모델링.</p>
+<div class="meta-chips"><span class="meta-chip">Poisson</span><span class="meta-chip">Gamma</span><span class="meta-chip">링크함수</span><span class="meta-chip cat-sm">일반화 선형모형</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>smf.glm(formula, df, family)</code></td><td class="type-cell">결과객체</td><td>수식 기반 GLM</td></tr><tr><td><code>families.Poisson()</code></td><td class="type-cell">family</td><td>카운트 데이터(로그 링크)</td></tr><tr><td><code>families.Binomial()</code></td><td class="type-cell">family</td><td>이항/비율(로짓 링크)</td></tr><tr><td><code>families.Gamma()</code></td><td class="type-cell">family</td><td>양수 연속·우편향</td></tr><tr><td><code>.deviance / .aic</code></td><td class="type-cell">float</td><td>이탈도 / AIC(모델 비교)</td></tr><tr><td><code>.pearson_chi2</code></td><td class="type-cell">float</td><td>적합도·과산포 진단</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sm_glm-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">분포족 선택</span><span class="pr-val">반응의 성격(카운트·비율·양수)에 맞춰 family 결정</span></div><div class="principle-item"><span class="pr-key">로그 링크</span><span class="pr-val">포아송 계수는 exp() 후 '배율'로 해석</span></div><div class="principle-item"><span class="pr-key">과산포</span><span class="pr-val">분산>평균이면 음이항(NB)으로 전환 고려</span></div><div class="principle-item"><span class="pr-key">이탈도</span><span class="pr-val">deviance/df ≈ 1이면 적합 양호</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sm_glm-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sm">포아송 회귀 — 카운트 데이터</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>카운트 생성</span>
+<span class="step"><span class="step-num">2</span>Poisson GLM</span>
+<span class="step"><span class="step-num">3</span>계수=배율</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">import statsmodels.formula.api as smf
+import statsmodels.api as sm
+import numpy as np, pandas as pd
+
+np.random.seed(0)
+n = 300
+df = pd.DataFrame({&quot;hours&quot;: np.random.uniform(0, 5, n)})
+# 공부시간↑ -&gt; 합격 과목 수(카운트)↑
+mu = np.exp(0.2 + 0.4*df.hours)
+df[&quot;passed&quot;] = np.random.poisson(mu)
+
+model = smf.glm(&quot;passed ~ hours&quot;, data=df,
+                family=sm.families.Poisson()).fit()
+print(model.params.round(4))
+# 로그 링크 -&gt; 계수를 exp 해서 &#x27;배율&#x27;로 해석
+print(f&quot;hours 계수 exp = {np.exp(model.params[&#x27;hours&#x27;]):.3f}&quot;)
+print(f&quot;-&gt; 공부 1시간↑마다 기대 합격 과목수 &quot;
+      f&quot;{(np.exp(model.params[&#x27;hours&#x27;])-1)*100:.1f}% 증가&quot;)
+print(f&quot;이탈도/df = {model.deviance/model.df_resid:.3f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>포아송 GLM은 0 이상 정수 카운트 반응에 적합(과목 수·사고 건수·방문 수)</li>
+<li>로그 링크라서 계수 자체가 아닌 <code>exp(계수)</code>를 '배율'로 해석</li>
+<li>exp(hours계수)≈1.49 → 공부 1시간 증가 시 기대 합격 과목 수가 약 49% 증가</li>
+<li>이탈도/df가 1 근처면 적합 양호 — 1을 크게 넘으면 과산포(음이항 고려)</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 분산이 평균보다 훨씬 크면(과산포) <code>NegativeBinomial</code> family로 전환</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-stat">감마 회귀 — 양수·우편향 연속값</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>양수 반응</span>
+<span class="step"><span class="step-num">2</span>Gamma GLM</span>
+<span class="step"><span class="step-num">3</span>AIC 비교</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">import statsmodels.formula.api as smf
+import statsmodels.api as sm
+import numpy as np, pandas as pd
+
+np.random.seed(2)
+n = 300
+df = pd.DataFrame({&quot;size&quot;: np.random.uniform(50, 200, n)})
+# 보험 청구액 등 양수·우편향 반응
+mean = np.exp(2 + 0.01*df.size)
+df[&quot;cost&quot;] = np.random.gamma(shape=2.0, scale=mean/2.0)
+
+# 감마 GLM (로그 링크)
+gamma_m = smf.glm(&quot;cost ~ size&quot;, data=df,
+                  family=sm.families.Gamma(sm.families.links.Log())).fit()
+# 비교: 일반 OLS
+ols_m = smf.ols(&quot;cost ~ size&quot;, data=df).fit()
+print(f&quot;Gamma GLM AIC = {gamma_m.aic:.1f}&quot;)
+print(f&quot;OLS       AIC = {ols_m.aic:.1f}&quot;)
+print(&quot;size 계수(Gamma):&quot;, round(gamma_m.params[&#x27;size&#x27;], 5))</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>감마 GLM은 양수·우편향 연속 반응(청구액·소요시간·소득)에 적합</li>
+<li>로그 링크로 음수 예측을 원천 차단 — OLS는 음수 예측이 나올 수 있음</li>
+<li>AIC가 작은 모델이 더 우수 — 감마 GLM이 우편향 데이터를 OLS보다 잘 설명</li>
+<li>분포족·링크 조합이 GLM의 유연성 — 반응의 성격에 모델을 맞춘다</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> AIC·BIC는 절대값이 아닌 같은 데이터 내 모델 간 상대 비교 지표로 사용</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sm" id="sm_logit">
+<div class="section-head">
+  <div class="sec-num">15</div>
+  <div class="sec-info">
+    <span class="sec-name">statsmodels — 로지스틱 회귀</span>
+    <span class="sec-badge">로지스틱 회귀</span>
+  </div>
+</div>
+<input type="radio" name="t-sm_logit" id="r-sm_logit-overview" class="tab-radio" checked>
+<input type="radio" name="t-sm_logit" id="r-sm_logit-principles" class="tab-radio">
+<input type="radio" name="t-sm_logit" id="r-sm_logit-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sm_logit-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sm_logit-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sm_logit-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sm_logit-overview">
+<p class="ds-desc">이진 분류의 통계적 모델. 오즈비(OR)·계수 유의성·신뢰구간으로 '왜'를 설명(의학·사회과학 표준).</p>
+<div class="meta-chips"><span class="meta-chip">Logit</span><span class="meta-chip">오즈비</span><span class="meta-chip">유의성</span><span class="meta-chip cat-sm">로지스틱 회귀</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>smf.logit(&#x27;y~x&#x27;, df).fit()</code></td><td class="type-cell">결과객체</td><td>이진 로지스틱 회귀</td></tr><tr><td><code>.summary()</code></td><td class="type-cell">표</td><td>계수·z·p·유사 R²</td></tr><tr><td><code>np.exp(params)</code></td><td class="type-cell">Series</td><td>오즈비(Odds Ratio)</td></tr><tr><td><code>.pred_table()</code></td><td class="type-cell">array</td><td>혼동행렬</td></tr><tr><td><code>.prsquared</code></td><td class="type-cell">float</td><td>McFadden 유사 R²</td></tr><tr><td><code>Logit / MNLogit</code></td><td class="type-cell">모델</td><td>이진 / 다항 로지스틱</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sm_logit-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">오즈비</span><span class="pr-val">exp(계수)>1이면 사건 발생 오즈 증가</span></div><div class="principle-item"><span class="pr-key">계수 해석</span><span class="pr-val">x 1단위↑당 로그오즈가 계수만큼 변함</span></div><div class="principle-item"><span class="pr-key">유사 R²</span><span class="pr-val">McFadden 0.2~0.4면 양호한 적합</span></div><div class="principle-item"><span class="pr-key">완전분리</span><span class="pr-val">분리되면 계수가 발산 → 정규화·데이터 점검</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sm_logit-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sm">로지스틱 회귀 — 오즈비 해석</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>이진 반응</span>
+<span class="step"><span class="step-num">2</span>Logit 적합</span>
+<span class="step"><span class="step-num">3</span>오즈비·구간</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">import statsmodels.formula.api as smf
+import numpy as np, pandas as pd
+
+np.random.seed(0)
+n = 400
+df = pd.DataFrame({
+    &quot;score&quot;: np.random.uniform(0, 100, n),
+    &quot;study&quot;: np.random.uniform(0, 10, n),
+})
+lin = -6 + 0.05*df.score + 0.4*df.study
+prob = 1 / (1 + np.exp(-lin))
+df[&quot;passed&quot;] = np.random.binomial(1, prob)   # &#x27;pass&#x27;는 예약어라 회피
+
+model = smf.logit(&quot;passed ~ score + study&quot;, data=df).fit(disp=0)
+print(model.params.round(4))
+
+# 오즈비 + 95% 신뢰구간
+odds = np.exp(model.params)
+ci = np.exp(model.conf_int())
+print(&quot;\n오즈비(Odds Ratio):&quot;)
+for v in [&quot;score&quot;, &quot;study&quot;]:
+    print(f&quot;  {v}: OR={odds[v]:.3f}  &quot;
+          f&quot;95%CI[{ci.loc[v,0]:.3f}, {ci.loc[v,1]:.3f}]&quot;)
+print(f&quot;\nMcFadden 유사 R^2 = {model.prsquared:.4f}&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>로지스틱 회귀는 로그오즈를 선형 모델링 — 계수는 'x 1단위↑당 로그오즈 변화'</li>
+<li><code>exp(계수)</code>=오즈비: OR>1이면 합격 오즈 증가, OR<1이면 감소</li>
+<li>오즈비 신뢰구간이 1을 포함하지 않으면 통계적으로 유의한 효과</li>
+<li>McFadden 유사 R²는 0.2~0.4면 양호 — 선형회귀 R²보다 낮은 값이 정상</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 확률 예측은 <code>model.predict()</code>, 분류 임계값은 비용·ROC를 보고 0.5에서 조정</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sm" id="sm_anova">
+<div class="section-head">
+  <div class="sec-num">16</div>
+  <div class="sec-info">
+    <span class="sec-name">statsmodels — ANOVA</span>
+    <span class="sec-badge">분산분석</span>
+  </div>
+</div>
+<input type="radio" name="t-sm_anova" id="r-sm_anova-overview" class="tab-radio" checked>
+<input type="radio" name="t-sm_anova" id="r-sm_anova-principles" class="tab-radio">
+<input type="radio" name="t-sm_anova" id="r-sm_anova-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sm_anova-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sm_anova-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sm_anova-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sm_anova-overview">
+<p class="ds-desc">3개 이상 집단 평균 비교와 요인 효과 분해. 일원·이원·교호작용 분석을 회귀 프레임으로 수행.</p>
+<div class="meta-chips"><span class="meta-chip">anova_lm</span><span class="meta-chip">이원분산</span><span class="meta-chip">교호작용</span><span class="meta-chip cat-sm">분산분석</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>anova_lm(model, typ)</code></td><td class="type-cell">DataFrame</td><td>회귀모델→ANOVA 분해표</td></tr><tr><td><code>smf.ols(&#x27;y~C(g)&#x27;)</code></td><td class="type-cell">모델</td><td>범주형 C()로 집단 지정</td></tr><tr><td><code>typ=1/2/3</code></td><td class="type-cell">옵션</td><td>제곱합 분해 방식(불균형 시 2/3)</td></tr><tr><td><code>x1*x2</code></td><td class="type-cell">수식</td><td>주효과+교호작용 동시 포함</td></tr><tr><td><code>pairwise_tukeyhsd</code></td><td class="type-cell">결과</td><td>사후검정(어느 쌍이 다른가)</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sm_anova-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">ANOVA=회귀</span><span class="pr-val">범주형 더미회귀의 F검정이 곧 ANOVA</span></div><div class="principle-item"><span class="pr-key">typ 선택</span><span class="pr-val">균형설계는 무관, 불균형이면 Type II/III</span></div><div class="principle-item"><span class="pr-key">사후검정</span><span class="pr-val">F유의 후 Tukey HSD로 쌍별 차이 규명</span></div><div class="principle-item"><span class="pr-key">교호작용</span><span class="pr-val">유의하면 주효과 단독 해석 주의</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sm_anova-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sm">이원 분산분석 — 주효과+교호작용</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>요인설계</span>
+<span class="step"><span class="step-num">2</span>ols+anova_lm</span>
+<span class="step"><span class="step-num">3</span>교호작용 판정</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">import statsmodels.api as sm
+import statsmodels.formula.api as smf
+from statsmodels.stats.anova import anova_lm
+import numpy as np, pandas as pd
+
+np.random.seed(0)
+rows = []
+for diet in [&quot;A&quot;, &quot;B&quot;]:
+    for ex in [&quot;Low&quot;, &quot;High&quot;]:
+        base = {&quot;A&quot;: 2, &quot;B&quot;: 5}[diet] + {&quot;Low&quot;: 1, &quot;High&quot;: 4}[ex]
+        # A+High에서 추가 시너지(교호작용)
+        if diet == &quot;A&quot; and ex == &quot;High&quot;:
+            base += 3
+        for _ in range(20):
+            rows.append({&quot;diet&quot;: diet, &quot;ex&quot;: ex,
+                         &quot;loss&quot;: base + np.random.randn()})
+df = pd.DataFrame(rows)
+
+model = smf.ols(&quot;loss ~ C(diet) * C(ex)&quot;, data=df).fit()
+table = anova_lm(model, typ=2)
+print(table.round(4))</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>C(diet) * C(ex)</code>는 두 주효과와 교호작용 <code>C(diet):C(ex)</code>를 모두 포함</li>
+<li><code>anova_lm(typ=2)</code>가 각 요인의 제곱합·F·p를 분해표로 제공</li>
+<li>교호작용 항의 p<0.05면 두 요인이 독립적이지 않음 → 주효과를 단독 해석하면 오류</li>
+<li>불균형 설계에서는 Type II/III 제곱합을 사용해야 결과가 타당</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 교호작용이 유의하면 집단별 평균(상호작용 플롯)으로 효과의 방향을 함께 확인</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-stat">일원분산 + 사후검정 — Tukey HSD</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>3집단 비교</span>
+<span class="step"><span class="step-num">2</span>ANOVA</span>
+<span class="step"><span class="step-num">3</span>Tukey 쌍별</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from statsmodels.stats.multicomp import pairwise_tukeyhsd
+import statsmodels.formula.api as smf
+from statsmodels.stats.anova import anova_lm
+import numpy as np, pandas as pd
+
+np.random.seed(1)
+g = np.repeat([&quot;대조&quot;, &quot;약물A&quot;, &quot;약물B&quot;], 30)
+vals = np.concatenate([
+    np.random.normal(10, 2, 30),
+    np.random.normal(12, 2, 30),
+    np.random.normal(15, 2, 30)])
+df = pd.DataFrame({&quot;group&quot;: g, &quot;score&quot;: vals})
+
+# 1) 전체 ANOVA: 집단 간 차이가 하나라도 있는가?
+aov = anova_lm(smf.ols(&quot;score ~ C(group)&quot;, df).fit(), typ=2)
+print(f&quot;ANOVA F-p = {aov[&#x27;PR(&gt;F)&#x27;].iloc[0]:.2e}&quot;)
+
+# 2) 사후검정: 어느 쌍이 다른가?
+tukey = pairwise_tukeyhsd(df.score, df.group, alpha=0.05)
+print(tukey.summary())</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>ANOVA F검정은 '집단 평균이 모두 같다'는 H₀를 검정 → p<0.05면 차이 존재</li>
+<li>그러나 ANOVA만으로는 '어느 쌍이' 다른지 알 수 없어 사후검정 필요</li>
+<li>Tukey HSD는 다중비교 오류를 보정하며 모든 쌍의 차이·신뢰구간·유의성 제공</li>
+<li><code>reject=True</code>인 쌍이 통계적으로 유의하게 다른 집단</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 여러 t검정을 반복하면 1종 오류가 누적 — 반드시 Tukey 등 다중비교 보정을 사용</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sm" id="sm_tsa">
+<div class="section-head">
+  <div class="sec-num">17</div>
+  <div class="sec-info">
+    <span class="sec-name">statsmodels — 시계열 진단</span>
+    <span class="sec-badge">정상성·ACF/PACF</span>
+  </div>
+</div>
+<input type="radio" name="t-sm_tsa" id="r-sm_tsa-overview" class="tab-radio" checked>
+<input type="radio" name="t-sm_tsa" id="r-sm_tsa-principles" class="tab-radio">
+<input type="radio" name="t-sm_tsa" id="r-sm_tsa-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sm_tsa-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sm_tsa-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sm_tsa-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sm_tsa-overview">
+<p class="ds-desc">시계열 분석의 출발점. 정상성 검정(ADF·KPSS)과 ACF/PACF로 차분 차수·ARIMA 후보 차수를 결정.</p>
+<div class="meta-chips"><span class="meta-chip">ADF</span><span class="meta-chip">KPSS</span><span class="meta-chip">ACF/PACF</span><span class="meta-chip cat-sm">정상성·ACF/PACF</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>adfuller(x)</code></td><td class="type-cell">tuple</td><td>ADF 단위근 검정(H₀:비정상)</td></tr><tr><td><code>kpss(x)</code></td><td class="type-cell">tuple</td><td>KPSS 검정(H₀:정상)</td></tr><tr><td><code>acf(x, nlags)</code></td><td class="type-cell">array</td><td>자기상관함수(MA 차수 q 단서)</td></tr><tr><td><code>pacf(x, nlags)</code></td><td class="type-cell">array</td><td>편자기상관(AR 차수 p 단서)</td></tr><tr><td><code>seasonal_decompose</code></td><td class="type-cell">결과</td><td>추세·계절·잔차 분해</td></tr><tr><td><code>.diff()</code></td><td class="type-cell">Series</td><td>차분(비정상→정상 변환)</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sm_tsa-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">ADF vs KPSS</span><span class="pr-val">ADF H₀=비정상, KPSS H₀=정상 — 함께 보면 확실</span></div><div class="principle-item"><span class="pr-key">정상성</span><span class="pr-val">ADF p<0.05 & KPSS p>0.05면 정상</span></div><div class="principle-item"><span class="pr-key">차분</span><span class="pr-val">비정상이면 1차 차분 후 재검정</span></div><div class="principle-item"><span class="pr-key">p,q 식별</span><span class="pr-val">PACF 절단→AR(p), ACF 절단→MA(q)</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sm_tsa-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sm">정상성 검정 — ADF·KPSS·차분</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>비정상 생성</span>
+<span class="step"><span class="step-num">2</span>ADF/KPSS</span>
+<span class="step"><span class="step-num">3</span>차분 후 재검정</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from statsmodels.tsa.stattools import adfuller, kpss
+import numpy as np, pandas as pd
+import warnings; warnings.filterwarnings(&quot;ignore&quot;)
+
+np.random.seed(0)
+# 추세가 있는 비정상 시계열 (랜덤워크 + 드리프트)
+ts = np.cumsum(np.random.randn(300) + 0.3)
+
+def report(x, label):
+    adf_p = adfuller(x)[1]
+    kpss_p = kpss(x, regression=&quot;c&quot;, nlags=&quot;auto&quot;)[1]
+    verdict = &quot;정상&quot; if (adf_p &lt; 0.05 and kpss_p &gt; 0.05) else &quot;비정상&quot;
+    print(f&quot;[{label}] ADF p={adf_p:.3f}, KPSS p={kpss_p:.3f} -&gt; {verdict}&quot;)
+
+report(ts, &quot;원본&quot;)
+report(np.diff(ts), &quot;1차 차분&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>ADF는 H₀=비정상(단위근 존재) → p<0.05면 정상으로 판정</li>
+<li>KPSS는 H₀=정상으로 ADF와 귀무가설이 반대 → 두 검정을 교차 확인하면 신뢰도↑</li>
+<li>원본은 추세 때문에 비정상, 1차 차분 후 정상으로 전환됨 → ARIMA의 d=1</li>
+<li>'ADF p<0.05 AND KPSS p>0.05'가 정상성의 가장 확실한 판정 조합</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 로그 변환은 분산 안정화(증가하는 변동폭), 차분은 평균 안정화(추세 제거)에 쓴다</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-stat">ACF·PACF — ARIMA 차수 식별</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>AR(2) 생성</span>
+<span class="step"><span class="step-num">2</span>ACF/PACF</span>
+<span class="step"><span class="step-num">3</span>p·q 판독</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from statsmodels.tsa.arima_process import ArmaProcess
+from statsmodels.tsa.stattools import acf, pacf
+import numpy as np
+
+np.random.seed(0)
+# 실제 AR(2) 과정 생성: y_t = 0.6 y_{t-1} - 0.3 y_{t-2} + e
+ar = np.array([1, -0.6, 0.3])      # AR 계수(부호 반대로 입력)
+ma = np.array([1])
+y = ArmaProcess(ar, ma).generate_sample(400)
+
+acf_vals = acf(y, nlags=8)
+pacf_vals = pacf(y, nlags=8)
+print(&quot;lag  ACF     PACF&quot;)
+for k in range(1, 7):
+    print(f&quot;{k:&gt;3}  {acf_vals[k]:+.3f}  {pacf_vals[k]:+.3f}&quot;)
+print(&quot;\nPACF가 lag2 이후 절단 -&gt; AR(2) 시사 (p=2)&quot;)</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>ACF는 직접+간접 상관 모두, PACF는 중간 시차를 통제한 '순수' 상관</li>
+<li>AR(p) 과정은 PACF가 lag p 이후 절단(0으로 급감) → 여기선 lag2 이후 절단 = AR(2)</li>
+<li>MA(q) 과정은 반대로 ACF가 lag q 이후 절단 → q 차수의 단서</li>
+<li>ACF·PACF 패턴 판독이 ARIMA(p,d,q) 후보 차수 결정의 고전적 방법</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 실무에선 ACF/PACF 판독과 함께 <code>pmdarima.auto_arima</code>로 AIC 기반 자동 탐색을 병행</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sm" id="sm_arima">
+<div class="section-head">
+  <div class="sec-num">18</div>
+  <div class="sec-info">
+    <span class="sec-name">statsmodels — ARIMA·SARIMAX</span>
+    <span class="sec-badge">ARIMA·예측</span>
+  </div>
+</div>
+<input type="radio" name="t-sm_arima" id="r-sm_arima-overview" class="tab-radio" checked>
+<input type="radio" name="t-sm_arima" id="r-sm_arima-principles" class="tab-radio">
+<input type="radio" name="t-sm_arima" id="r-sm_arima-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sm_arima-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sm_arima-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sm_arima-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sm_arima-overview">
+<p class="ds-desc">ARIMA(p,d,q)와 계절·외생변수를 포함한 SARIMAX로 시계열을 모델링하고 미래를 구간과 함께 예측.</p>
+<div class="meta-chips"><span class="meta-chip">ARIMA</span><span class="meta-chip">SARIMAX</span><span class="meta-chip">예측구간</span><span class="meta-chip cat-sm">ARIMA·예측</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>ARIMA(y, order=(p,d,q))</code></td><td class="type-cell">모델</td><td>자기회귀 누적 이동평균</td></tr><tr><td><code>SARIMAX(..., seasonal_order)</code></td><td class="type-cell">모델</td><td>계절성+외생변수 확장</td></tr><tr><td><code>.fit()</code></td><td class="type-cell">결과객체</td><td>MLE 적합</td></tr><tr><td><code>.get_forecast(steps)</code></td><td class="type-cell">결과</td><td>예측+신뢰구간</td></tr><tr><td><code>.aic / .bic</code></td><td class="type-cell">float</td><td>차수 선택 기준</td></tr><tr><td><code>.resid</code></td><td class="type-cell">Series</td><td>잔차(진단용)</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sm_arima-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">order 의미</span><span class="pr-val">(p:AR, d:차분, q:MA)</span></div><div class="principle-item"><span class="pr-key">seasonal_order</span><span class="pr-val">(P,D,Q,s) s=계절 주기(월=12)</span></div><div class="principle-item"><span class="pr-key">AIC 최소화</span><span class="pr-val">여러 차수 적합 후 AIC가 작은 모델 선택</span></div><div class="principle-item"><span class="pr-key">예측 구간</span><span class="pr-val">get_forecast가 평균+신뢰구간 제공</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sm_arima-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sm">SARIMAX — 계절 시계열 예측</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>계절 데이터</span>
+<span class="step"><span class="step-num">2</span>SARIMAX 적합</span>
+<span class="step"><span class="step-num">3</span>예측+구간</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from statsmodels.tsa.statespace.sarimax import SARIMAX
+import numpy as np, pandas as pd
+import warnings; warnings.filterwarnings(&quot;ignore&quot;)
+
+np.random.seed(0)
+# 추세 + 연간 계절성(월 데이터) + 잡음
+idx = pd.date_range(&quot;2018-01-01&quot;, periods=72, freq=&quot;MS&quot;)
+trend = np.linspace(10, 25, 72)
+seasonal = 5 * np.sin(2*np.pi*np.arange(72)/12)
+y = pd.Series(trend + seasonal + np.random.randn(72), index=idx)
+
+# SARIMAX(1,1,1)(1,1,1,12)
+model = SARIMAX(y, order=(1,1,1),
+                seasonal_order=(1,1,1,12)).fit(disp=False)
+print(f&quot;AIC = {model.aic:.1f}&quot;)
+
+fc = model.get_forecast(steps=12)
+mean = fc.predicted_mean
+ci = fc.conf_int()
+out = pd.DataFrame({&quot;예측&quot;: mean,
+                    &quot;하한&quot;: ci.iloc[:,0],
+                    &quot;상한&quot;: ci.iloc[:,1]})
+print(out.head(4).round(2))</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>SARIMAX는 ARIMA에 계절(seasonal_order)과 외생변수(exog)를 더한 확장 모델</li>
+<li><code>order=(1,1,1)</code>은 비계절 부분, <code>seasonal_order=(1,1,1,12)</code>는 월 단위 연간 계절</li>
+<li><code>get_forecast(steps)</code>가 예측 평균과 신뢰구간을 함께 반환 → 불확실성 정량화</li>
+<li>예측 구간은 미래로 갈수록 넓어짐 → 먼 미래일수록 불확실성 증가가 자연스럽게 반영</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 외생 변수(광고비·기온 등)가 있으면 <code>exog=</code>로 넣고 예측 시 미래 exog도 함께 제공</div>
+</div>
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-stat">차수 자동 선택 — AIC 그리드 탐색</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>후보 차수</span>
+<span class="step"><span class="step-num">2</span>AIC 비교</span>
+<span class="step"><span class="step-num">3</span>최적 모델</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from statsmodels.tsa.arima.model import ARIMA
+import numpy as np, itertools, warnings
+warnings.filterwarnings(&quot;ignore&quot;)
+
+np.random.seed(1)
+y = np.cumsum(np.random.randn(200) + 0.1)   # 비정상 시계열
+
+best = (np.inf, None)
+for p, d, q in itertools.product([0,1,2], [1], [0,1,2]):
+    try:
+        aic = ARIMA(y, order=(p,d,q)).fit().aic
+        if aic &lt; best[0]:
+            best = (aic, (p,d,q))
+    except Exception:
+        continue
+print(f&quot;최적 order = {best[1]},  AIC = {best[0]:.2f}&quot;)
+
+final = ARIMA(y, order=best[1]).fit()
+print(&quot;향후 5기 예측:&quot;, final.forecast(5).round(3))</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li>여러 (p,d,q) 조합을 적합해 AIC가 최소인 차수를 선택하는 그리드 탐색</li>
+<li>AIC는 적합도와 모델 복잡도(모수 수)를 함께 고려 → 과적합 방지</li>
+<li>d는 정상성 검정으로 미리 정하고(여기 d=1), p·q만 탐색하면 효율적</li>
+<li><code>forecast(steps)</code>는 점예측만, 구간이 필요하면 <code>get_forecast</code> 사용</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> <code>pmdarima.auto_arima</code>는 이 과정을 단계적 탐색으로 자동화하고 계절차수도 함께 찾아준다</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section cat-sm" id="sm_ets">
+<div class="section-head">
+  <div class="sec-num">19</div>
+  <div class="sec-info">
+    <span class="sec-name">statsmodels — 분해·지수평활</span>
+    <span class="sec-badge">분해·ETS</span>
+  </div>
+</div>
+<input type="radio" name="t-sm_ets" id="r-sm_ets-overview" class="tab-radio" checked>
+<input type="radio" name="t-sm_ets" id="r-sm_ets-principles" class="tab-radio">
+<input type="radio" name="t-sm_ets" id="r-sm_ets-source" class="tab-radio">
+<div class="tab-bar">
+  <label class="tab-btn" for="r-sm_ets-overview">📋 개요·주요함수</label>
+  <label class="tab-btn" for="r-sm_ets-principles">🧠 핵심 원리</label>
+  <label class="tab-btn" for="r-sm_ets-source">💻 소스 코드</label>
+</div>
+<div class="tab-content">
+<div class="tab-pane" id="tab-sm_ets-overview">
+<p class="ds-desc">시계열을 추세·계절·잔차로 분해하고, 지수평활(Holt-Winters)로 추세·계절을 반영해 예측.</p>
+<div class="meta-chips"><span class="meta-chip">분해</span><span class="meta-chip">Holt-Winters</span><span class="meta-chip">ETS</span><span class="meta-chip cat-sm">분해·ETS</span></div>
+<table class="col-table">
+<thead><tr><th>함수 / 객체</th><th>반환·타입</th><th>설명</th></tr></thead>
+<tbody><tr><td><code>seasonal_decompose(y, model)</code></td><td class="type-cell">결과</td><td>추세·계절·잔차 고전 분해</td></tr><tr><td><code>STL(y, period).fit()</code></td><td class="type-cell">결과</td><td>로버스트 STL 분해(이상치 강건)</td></tr><tr><td><code>ExponentialSmoothing</code></td><td class="type-cell">모델</td><td>Holt-Winters 지수평활</td></tr><tr><td><code>SimpleExpSmoothing</code></td><td class="type-cell">모델</td><td>추세·계절 없는 단순 평활</td></tr><tr><td><code>.trend/.seasonal/.resid</code></td><td class="type-cell">Series</td><td>분해 성분</td></tr><tr><td><code>.forecast(steps)</code></td><td class="type-cell">array</td><td>지수평활 예측</td></tr></tbody></table>
+</div>
+<div class="tab-pane" id="tab-sm_ets-principles">
+<div class="principles-grid"><div class="principle-item"><span class="pr-key">가법 vs 승법</span><span class="pr-val">계절 진폭 일정→가법, 추세 따라 커짐→승법</span></div><div class="principle-item"><span class="pr-key">STL 장점</span><span class="pr-val">이상치에 강건하고 계절 변화 허용</span></div><div class="principle-item"><span class="pr-key">Holt-Winters</span><span class="pr-val">수준·추세·계절 3성분을 평활</span></div><div class="principle-item"><span class="pr-key">평활계수</span><span class="pr-val">α·β·γ가 1에 가까울수록 최근값 가중↑</span></div></div>
+</div>
+<div class="tab-pane" id="tab-sm_ets-source">
+<div class="examples-container">
+<div class="sub-example">
+<div class="sub-ex-header">
+<span class="sub-ex-badge badge-sm">시계열 분해 + Holt-Winters 예측</span>
+</div>
+<div class="steps">
+<span class="step"><span class="step-num">1</span>분해</span>
+<span class="step"><span class="step-num">2</span>성분 확인</span>
+<span class="step"><span class="step-num">3</span>HW 예측</span>
+</div>
+<div class="code-block">
+<div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">복사</button></div>
+<pre class="code"><code class="language-python">from statsmodels.tsa.seasonal import seasonal_decompose
+from statsmodels.tsa.holtwinters import ExponentialSmoothing
+import numpy as np, pandas as pd
+
+np.random.seed(0)
+idx = pd.date_range(&quot;2019-01-01&quot;, periods=60, freq=&quot;MS&quot;)
+trend = np.linspace(20, 50, 60)
+seasonal = 8 * np.sin(2*np.pi*np.arange(60)/12)
+y = pd.Series(trend + seasonal + np.random.randn(60)*2, index=idx)
+
+# 1) 고전 분해 (가법)
+dec = seasonal_decompose(y, model=&quot;additive&quot;, period=12)
+print(&quot;추세 성분(마지막 3):&quot;, dec.trend.dropna().round(1).tail(3).tolist())
+print(&quot;계절 진폭 범위:&quot;,
+      round(dec.seasonal.max()-dec.seasonal.min(), 2))
+
+# 2) Holt-Winters 지수평활로 12기 예측
+hw = ExponentialSmoothing(y, trend=&quot;add&quot;,
+                          seasonal=&quot;add&quot;, seasonal_periods=12).fit()
+fc = hw.forecast(12)
+print(&quot;\n향후 6개월 예측:&quot;)
+print(fc.head(6).round(2))</code></pre>
+</div>
+<div class="result-box"><h5>📊 결과 해석</h5><ul>
+<li><code>seasonal_decompose</code>는 시계열을 추세·계절·잔차로 분리해 구조를 한눈에 파악</li>
+<li>가법 모델(additive)은 계절 진폭이 일정할 때, 승법(multiplicative)은 추세에 비례해 커질 때 사용</li>
+<li>Holt-Winters는 수준·추세·계절을 각각 지수평활해 계절성 있는 시계열을 예측</li>
+<li>분해는 '이해', 지수평활·ARIMA는 '예측' — 분해로 구조를 본 뒤 예측 모델을 고른다</li>
+</ul></div>
+<div class="tip-box"><strong>💡 팁:</strong> 이상치나 계절 패턴 변화가 있으면 고전 분해보다 <code>STL</code>이 더 강건하다</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script>
+function copyCode(btn) {
+  const codeEl = btn.closest('.code-block').querySelector('code');
+  const text = codeEl.textContent || codeEl.innerText;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => flash(btn)).catch(() => fallback(btn, text));
+  } else { fallback(btn, text); }
+}
+function flash(btn) {
+  const orig = btn.textContent;
+  btn.textContent = '✓ 복사됨';
+  setTimeout(() => btn.textContent = orig, 1500);
+}
+function fallback(btn, text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta);
+  ta.select(); document.execCommand('copy');
+  document.body.removeChild(ta); flash(btn);
+}
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+      const link = document.querySelector('.sb-link[href="#' + e.target.id + '"]');
+      if (link) link.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+document.querySelectorAll('.section[id]').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
